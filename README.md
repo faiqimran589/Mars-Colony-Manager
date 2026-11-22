@@ -25,9 +25,10 @@
 6. [Program Flow](#-program-flow)
 7. [Programming Constraints](#-programming-constraints)
 8. [C++ Concepts Used](#-c-concepts-used)
-9. [Getting Started](#-getting-started)
-10. [Project Structure](#-project-structure)
-11. [Team](#-team)
+9. [How We Built It: the 35-Part Method](#-how-we-built-it-the-35-part-method)
+10. [Getting Started](#-getting-started)
+11. [Project Structure](#-project-structure)
+12. [Team](#-team)
 
 ---
 
@@ -65,17 +66,20 @@ Every sol, colonists consume resources, workers produce them, and random events 
 | **Jobs** | Oxygen, Water, Power, Food, Repair |
 | **Game modes** | Manual mode and Auto-run mode |
 | **Level** | Single level: all resources start at 80, 30% daily event chance |
+| **Player** | The player enters a commander name at the start; it appears in the welcome message and the final report |
+| **Code size** | 35 functions in one file (`main.cpp`), written line by line from an algorithm guide |
+| **Team** | 5 members, 7 functions each |
 
 ### 🎯 Objectives
 
 - Build a complete, original program that shows strong logical thinking rather than simple record keeping.
-- Practice the core Programming Fundamentals concepts: conditions, loops, functions, input validation and modular design.
+- Practice the core Programming Fundamentals concepts: conditions, loops, functions, arrays, strings, searching, sorting, input checking and modular design.
 - Make the program fun to use and easy to demonstrate: a full 30-sol simulation runs in seconds in auto-run mode.
-- Divide the work into independent function groups so every team member can develop and test their own part.
+- Divide the program into 35 small parts (one function each) so every team member writes and tests exactly 7 parts.
 
 ### 🧩 How the Program Works
 
-1. The player chooses a mode from the main menu.
+1. The player enters a commander name, then chooses a mode from the main menu.
 2. Workers are assigned to the five jobs (the total must be exactly 20).
 3. Each sol, the program applies any balance rules (auto-run only), may trigger a random event, then updates all four resources.
 4. After each update, the program checks whether any resource has reached 0 or Sol 30 has been completed.
@@ -125,6 +129,14 @@ After every update, each value is clamped between **0 and 100**.
 
 > 💡 With 4 workers on each production job the colony is exactly balanced. The remaining 4 workers can go to Repair or be moved to the weakest resource.
 
+### Status Labels
+
+| Value | Label |
+|-------|-------|
+| below 20 | `CRITICAL` |
+| 20 to 49 | `LOW` |
+| 50 and above | `OK` |
+
 ### Random Events
 
 Each day there is a **30% chance** of an event. If one happens, it is chosen with `rand() % 5`:
@@ -161,14 +173,15 @@ Score = (days survived × 10) + (average of the 4 resources) + (events survived 
 
 ### Essential
 
+- **Commander name** read at the start and shown in the reports
 - **Main menu** that repeats until the player exits
-- **Worker assignment** with input validation (total must be 20)
+- **Worker assignment** with input checking (total must be 20)
 - **Status screen** with ASCII bars and labels (`OK`, `LOW`, `CRITICAL`)
 - **Daily update engine** with production, consumption and dependency rules
 - **Random events** with messages and repair-crew damage reduction
 - **End check** for resource collapse or Sol 30 completion
 - **Auto-run mode** with a day-by-day table
-- **Final report** with result, events survived, weakest resource, score, rank and a tip
+- **Final report** with result, events survived, weakest resource, resources sorted from weakest to strongest, score, rank and a tip
 
 ### Optional
 
@@ -211,18 +224,20 @@ flowchart TD
 
 ## 🔒 Programming Constraints
 
-This project is built for **Programming Fundamentals**, so it follows strict rules.
+This project is built for **Programming Fundamentals**, so it only uses the basic tools of the course.
 
-| ✅ Allowed | ❌ Not allowed |
-|-----------|----------------|
-| Variables and data types | Arrays |
-| `if` / `else`, `switch` | Structs |
-| `for`, `while`, `do-while` loops | Classes |
-| Functions (including pass by reference) | Pointers |
-| `rand()` / `srand()` | File handling |
-| Console input/output only | Recursion |
+| ✅ Used | ❌ Not used |
+|--------|------------|
+| Variables, constants (`const`) and data types | Structs |
+| `if` / `else if` / `else`, `switch` | Classes |
+| `for`, `while`, `do-while` loops | Pointers |
+| Functions with parameters, return values and a default argument | File handling |
+| 1D arrays and a string array (`getline` for the name) | Recursion |
+| Linear search and bubble sort | External libraries |
+| `rand()` / `srand()` / `time()` | Graphics or GUI |
+| Console input/output only | |
 
-The program uses **standard C++ only**, with no GUI and no external libraries.
+The program uses **standard C++ only**: `<iostream>`, `<iomanip>`, `<cstdlib>`, `<ctime>` and `<string>`.
 
 ---
 
@@ -230,35 +245,92 @@ The program uses **standard C++ only**, with no GUI and no external libraries.
 
 | Concept | Where it is used |
 |---------|------------------|
-| Variables and data types | Resource levels, day counter, worker counts, score, menu choice |
-| Constants (`const`) | Fixed rules: 30 days, 20 workers, daily consumption values |
+| Variables and data types | Day counter, scores, event values, menu choice |
+| Constants (`const`) | Fixed rules (30 days, 20 workers, daily use) and the codes 1 to 5 for Oxygen, Water, Power, Food and Repair |
 | Input/output (`cin`, `cout`, `iomanip`) | Menus, worker entry, aligned report columns with `setw` |
 | Arithmetic and assignment operators | Daily update formulas, score, event chance |
 | Relational and logical operators | Threshold checks, rule conditions, end conditions |
 | `if` / `else if` / `else` | Status labels, power shortage effect, rank selection |
 | Nested `if` | Auto rule: used, then below threshold, then enough workers |
-| `switch` | Main menu choice, event type |
-| `for` loop | 30-day simulation, drawing `#` bars, report rows |
-| `while` loop | Repeat menu until exit; run while colony is alive |
-| `do-while` loop | Ask again until worker total equals 20 |
-| `break` / `continue` | Stop the simulation when the colony collapses |
-| Functions (`void` and return type) | Every task is its own function |
-| Parameters and return values | Passing resources to display and score functions |
-| Pass by reference | Moving workers, applying events |
-| Global and local variables | Shared colony state vs temporary calculations |
-| Default arguments | Bar drawing with a default width |
-| Function prototypes | Modular structure with declarations at the top |
-| Random numbers (`rand`, `srand`, `time`) | Random events; fixed seed for replay |
-| Ternary operator | Clamping a value between 0 and 100 |
-| Type casting | Average of resources for the score |
-| Input validation (`cin.fail`, `cin.clear`, `cin.ignore`) | Rejecting letters and negative numbers |
+| `switch` | Event text, applying events, rank names, main menu |
+| `for` loop | Walking through the arrays, drawing `#` bars, report rows |
+| `while` loop | Input checking; the sol loop of both game modes |
+| `do-while` loop | Ask again until the worker total is 20; menu and play-again loops |
+| `break` | Stop the sol loop as soon as the colony collapses |
+| 1D arrays | `resource[]`, `workers[]`, `plan[]`, `fired[]`, the six rule arrays and `order[]` (slot 0 is never used) |
+| Strings | `names[]` for the five job names, and `playerName` read with `getline` |
+| Searching | `checkEnd` looks for the first resource that reached 0 |
+| Sorting | `showFinalReport` sorts the resources from weakest to strongest (bubble sort) |
+| Functions with parameters and return values | Every task is its own function (35 in total) |
+| Default arguments | `printBar` with a default width |
+| Function prototypes | Modular structure with declarations at the top of the file |
+| Global and local variables | Shared colony state vs temporary values inside functions |
+| Random numbers (`rand`, `srand`, `time`) | Random events; saved seed for replay |
+| Input validation | `getValidInt` repeats until the number is in range; worker total must equal 20 |
 
 ---
 
+## 🧱 How We Built It: the 35-Part Method
+
+The program is cut into **35 parts**, one function per part. The whole algorithm is written in plain words, **one row = one line of C++**, so every member knows exactly what to write.
+
+- **Part 0** is the shared top of the file: includes, constants, arrays, variables and function prototypes. Wareesha pastes it once, and nobody changes a name without telling the team.
+- **Parts 1 to 34** are the functions, written in part order. **Part 35** is `main()`, at the end of the file.
+- Parts are handed out in a **loop of 5**: Part 1 goes to Faiq, Part 2 to Areeb, Part 3 to Eshaal, Part 4 to Abu Bakar, Part 5 to Wareesha, then Part 6 goes back to Faiq, and so on. Every member gets exactly 7 parts.
+- Each member has a **personal guide** with only their own 7 parts, and the team also has the full **master guide**.
+- Every member's code is **reviewed by another member** (Faiq by Wareesha, Areeb by Faiq, Eshaal by Areeb, Abu Bakar by Eshaal, Wareesha by Abu Bakar), then the team **merges and tests together**.
+
+| Member | Parts | Lines | Level |
+|--------|-------|-------|-------|
+| **Faiq** | 1, 6, 11, 16, 21, 26, 31 | 125 | Medium-Hard |
+| **Areeb** | 2, 7, 12, 17, 22, 27, 32 | 112 | Medium-Hard |
+| **Eshaal** | 3, 8, 13, 18, 23, 28, 33 | 107 | Medium |
+| **Abu Bakar** | 4, 9, 14, 19, 24, 29, 34 | 121 | Medium |
+| **Wareesha** | 5, 10, 15, 20, 25, 30, 35 (+ Part 0) | 126 | Medium-Hard |
+
+---
+
+## 🛠️ Getting Started
+
+### Requirements
+
+- A C++ compiler such as **g++** (C++11 or later)
+- Any terminal or console
+
+### Build and Run
+
+```bash
+# Clone the repository
+git clone https://github.com/faiqimran589/Mars-Colony-Manager.git
+cd Mars-Colony-Manager
+
+# Compile
+g++ -std=c++11 -o mars_colony main.cpp
+
+# Run (Linux / macOS)
+./mars_colony
+
+# Run (Windows)
+mars_colony.exe
+```
+
+### Working Together on GitHub
+
+All the code is in one file, `main.cpp`, so follow this routine to avoid conflicts:
+
+```bash
+git pull                              # get the latest code first
+# ... write or fix your own parts in main.cpp ...
+git add main.cpp
+git commit -m "Add Part 17 checkEnd"  # say which parts you changed
+git push                              # share it with the team
+```
+
+Only edit your own parts, and always `git pull` before you `git push`.
 
 ### How to Play
 
-1. Choose **Manual mode** or **Auto-run mode** from the main menu.
+1. Enter your commander name, then choose **Manual mode** or **Auto-run mode** from the main menu.
 2. Assign all **20 workers** across Oxygen, Water, Power, Food and Repair.
 3. Keep every resource above **0** until **Sol 30**.
 4. Check your **score and rank** in the final report.
@@ -274,25 +346,34 @@ The program uses **standard C++ only**, with no GUI and no external libraries.
 
 ## 📁 Project Structure
 
-> Update this section to match your final files.
-
 ```
-mars-colony-manager/
-├── main.cpp        # Source code
+Mars-Colony-Manager/
+├── main.cpp        # All 35 parts of the program
 └── README.md       # Project documentation
 ```
+
+Inside `main.cpp` the order is always the same:
+
+1. `#include` lines and `using namespace std;`
+2. Constants
+3. Arrays and variables
+4. Function prototypes
+5. Parts 1 to 34 as functions, in part order
+6. `int main()` (Part 35) at the very end
 
 ---
 
 ## 👥 Team
 
-| Member | Role | Responsibilities |
-|--------|------|------------------|
-| **Nasir** | Menu, Input and Validation Developer | Main menu, worker input with validation, how-to-play screen, README and documentation |
-| **Eshaal** | Display and Presentation Developer | Status screen with ASCII bars, daily report rows, end check, final report, event messages, demo slides |
-| **Wareesha** | Simulation Engine Developer | Daily update formulas, dependency rules, random events with repair reduction, seed handling, balance tuning |
-| **Areeb** | Game Mode and Integration | Manual mode, auto-run mode, main program flow, merging everyone's code and fixing final bugs |
-| **Faiq** | Rules and Scoring Developer | Auto-balance rules, moving workers between jobs, score and rank calculation, testing the rules |
+Each member writes 7 functions, chosen by the loop of 5 described above.
+
+| Member | Parts | Functions |
+|--------|-------|-----------|
+| **Faiq** | 1, 6, 11, 16, 21, 26, 31 | `getValidInt`, `applyRules`, `printBar`, `printRule`, `generateEvent`, `autoRunMode`, `applyOneRule` |
+| **Areeb** | 2, 7, 12, 17, 22, 27, 32 | `showMainMenu`, `getRule`, `printEventText`, `checkEnd`, `applyEvent`, `getResource`, `howToPlay` |
+| **Eshaal** | 3, 8, 13, 18, 23, 28, 33 | `getWorkers`, `clamp`, `showStatus`, `resetGame`, `updateResources`, `getJobWorkers`, `calcScore` |
+| **Abu Bakar** | 4, 9, 14, 19, 24, 29, 34 | `askYesNo`, `printName`, `printReportHeader`, `showFinalReport`, `simulateSol`, `addJobWorkers`, `getRank` |
+| **Wareesha** | 5, 10, 15, 20, 25, 30, 35 | `askPlayAgain`, `printStatusLabel`, `printDayRow`, `setSeed`, `manualMode`, `moveWorkers`, `main` (and Part 0) |
 
 **Course:** Programming Fundamentals · **University:** NUTECH University · **Semester:** 1
 
