@@ -25,7 +25,19 @@ int getValidInt(int low, int high){
 }
 
 // ---------------- PART 2: showMainMenu ----------------
-// Areeb do this part.
+
+void showMainMenu ()
+{
+    cout << "==============================" << endl;
+    cout << "MARS COLONY MANAGEMENT SYSTEM " << endl;
+    cout << "1. Manual Mode " << endl;
+    cout << "2. Automatic Mode " << endl;
+    cout << "3. How to play" << endl;
+    cout << "0. Exit " << endl;
+    cout << "==============================" << endl;
+    cout << "Enter your choice:";
+
+}
 
 // ---------------- PART 3: getWorkers ----------------
 // Eshaal do this part.
