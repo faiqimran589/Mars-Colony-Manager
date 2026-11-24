@@ -12,7 +12,17 @@
 // Wareesha pastes it here, above all the parts. Everyone uses the same names.
 
 // ---------------- PART 1: getValidInt ----------------
-// Faiq do this part.
+
+int getValidInt(int low, int high){
+    int number ;
+    cin >> number ;
+    while (number < low || number > high){
+        cout << "Invalid input. Please enter a number between " << low << " and " << high << ":" ;
+        cin >> number ;
+    }
+    return number ;
+
+}
 
 // ---------------- PART 2: showMainMenu ----------------
 // Areeb do this part.
