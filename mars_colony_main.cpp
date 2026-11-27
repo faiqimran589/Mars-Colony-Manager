@@ -49,8 +49,12 @@ void showMainMenu ()
 // Wareesha do this part.
 
 // ---------------- PART 6: applyRules ----------------
-// Faiq do this part.
-
+void applyRules()
+{
+ for (int i = 1; i <= RULE_SLOTS; i++){
+    fired[i] = applyOneRule(i);
+ }
+}
 // ---------------- PART 7: getRule ----------------
 // Areeb do this part.
 
