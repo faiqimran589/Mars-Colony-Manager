@@ -68,7 +68,18 @@ void applyRules()
 // Wareesha do this part.
 
 // ---------------- PART 11: printBar ----------------
-// Faiq do this part.
+void printBar(int value,int width){
+    int filled = (value * width +50 )/100 ;
+    cout << "[" ;
+    for (int i=0; i<filled; i++){
+        cout << "#" ;
+    }
+    for (int i=filled +1; i<width; i++){
+        cout << "-" ;
+    }
+    cout << "]" ;
+
+}
 
 // ---------------- PART 12: printEventText ----------------
 // Areeb do this part.
