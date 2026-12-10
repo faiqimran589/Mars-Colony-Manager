@@ -104,7 +104,35 @@ void printBar(int value,int width){
 }
 
 // ---------------- PART 12: printEventText ----------------
-// Areeb do this part.
+void printEventText()
+{
+    switch (eventType)
+    {
+        case 1:
+          cout << "Dust Storm! Power -";
+          break;
+        case 2:
+          cout << "Equipment Failure! Oxygen -";
+          break;
+        case 3:
+        cout << "Water leak! Water -";
+          break;
+        case 4:
+        cout << "Crop Disease! Food -";
+          break;
+        case 5:
+        cout << "Supply ship arrives! Water + 15, Food + 15";
+        break;
+    }
+    if (eventType >= 1 && eventType <= 4)
+    {
+        cout << eventBase;
+    }
+    if (eventType >= 1 && eventType <= 4 && eventAmount < eventBase)
+    {
+        cout << "(Repair Crew reduced it to - " << eventAmount << ")";
+    }
+}
 
 // ---------------- PART 13: showStatus ----------------
 // Eshaal do this part.
