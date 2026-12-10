@@ -56,7 +56,29 @@ void applyRules()
  }
 }
 // ---------------- PART 7: getRule ----------------
-// Areeb do this part.
+void getRule(int slot)
+{
+    cout << "Resources to watch: (1 Oxygen, 2 Water, 3 Power, 4 Food)";
+    ruleRes[slot] = getValidInt(1, 4);
+    cout << "Trigger when resource is below (1-99): ";
+    ruleThr[slot] = getValidInt(1, 99);
+    cout << "Workers to get FROM job (1 Oxygen, 2 Water, 3 Power, 4 Food, 5 Repair): ";
+    ruleFROM[slot] = getValidInt(1, 5);
+    do 
+    {
+        cout << "Workers to send TO job (1-5, should be different from FROM job): ";
+        ruleTO[slot] = getValidInt(1, 5);
+        if (ruleTO[slot] == ruleFROM[slot])
+        {
+            cout << "I SAID FROM AND TO JOBS SHOULD BE DIFFERENT BRO!";
+
+        }
+    }
+    while (ruleTO[slot] == ruleFROM[slot]);
+    cout << "How many workers to move: ";
+    ruleN[slot] = getValidInt(1, TOTAL_WORKERS);
+    ruleUsed[slot] = 1;
+} 
 
 // ---------------- PART 8: clamp ----------------
 // Eshaal do this part.
