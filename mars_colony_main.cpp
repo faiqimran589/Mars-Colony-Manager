@@ -144,7 +144,20 @@ void printEventText()
 // Wareesha do this part.
 
 // ---------------- PART 16: printRule ----------------
-// Faiq do this part.
+void printRule(int no){
+    if (ruleUsed[no] == 0){
+        cout << "Rule " << no << ": (none)" << endl ;
+    }
+    else{
+        cout << "Rule " << no << ": If " ;
+        printName(ruleRes[no]) ;
+        cout << " < " << ruleThr[no] << " Then move " << ruleN[no] << " workers from " ;
+        printName(ruleFrom[no]) ;
+        cout << " to " ;
+        printName(ruleTo[no]);
+        cout << endl ;
+    }
+}
 
 // ---------------- PART 17: checkEnd ----------------
 int checkEnd()
