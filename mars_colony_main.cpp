@@ -147,7 +147,21 @@ void printEventText()
 // Faiq do this part.
 
 // ---------------- PART 17: checkEnd ----------------
-// Areeb do this part.
+int checkEnd()
+{
+    for (int i = OXYGEN; i <= FOOD; i++)
+    {
+        if (resource[i] == 0)
+        {
+            lostDay = day;
+            lostResource = i;
+            daysSurvived = day - 1;
+            return 2;
+        }
+    }
+    daysSurvived = day;
+    return 0;
+}
 
 // ---------------- PART 18: resetGame ----------------
 // Eshaal do this part.
