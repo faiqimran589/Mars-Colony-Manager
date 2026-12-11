@@ -43,7 +43,21 @@ void showMainMenu ()
 // Eshaal do this part.
 
 // ---------------- PART 4: askYesNo ----------------
-// Abu Bakar do this part.
+int askYesNo(){
+    char answer ;
+    do {
+        cin >> answer ;
+        if (answer !='y' && answer != 'Y' && answer != 'n' && answer != 'N'){
+            cout << "Please enter y or n:" ;
+        }
+
+    }
+     while (answer !='y' && answer != 'Y' && answer != 'n' && answer != 'N') ;
+     if (answer == 'y' || answer == 'Y'){
+        return 1 ;   
+     }
+     return 0 ;
+    }
 
 // ---------------- PART 5: askPlayAgain ----------------
 // Wareesha do this part.
