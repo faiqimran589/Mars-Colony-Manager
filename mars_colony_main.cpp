@@ -98,7 +98,18 @@ void getRule(int slot)
 // Eshaal do this part.
 
 // ---------------- PART 9: printName ----------------
-// Abu Bakar do this part.
+void printReportHeader(){
+    cout << "\n";
+    cout << "AUTO-RUN REPORT\n";
+    cout << setw(4) << "Day"
+            << setw(8) << "Oxygen"
+            << setw(8) << "Water"
+            << setw(8) << "Power"
+            << setw(8) << "Food"
+            << "Event /rule applied\n";
+
+            cout << "-----------------------------------------------\n";
+}
 
 // ---------------- PART 10: printStatusLabel ----------------
 // Wareesha do this part.
