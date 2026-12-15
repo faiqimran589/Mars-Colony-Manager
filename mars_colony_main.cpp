@@ -133,17 +133,10 @@ int clamp(int value)
 }
 
 // ---------------- PART 9: printName ----------------
-void printReportHeader(){
-    cout << "\n";
-    cout << "AUTO-RUN REPORT\n";
-    cout << setw(4) << "Day"
-            << setw(8) << "Oxygen"
-            << setw(8) << "Water"
-            << setw(8) << "Power"
-            << setw(8) << "Food"
-            << "Event /rule applied\n";
-
-            cout << "-----------------------------------------------\n";
+void printName(int code) {
+    if (code >= OXYGEN && code <= REPAIR) {
+        cout << names[code];
+    }
 }
 
 // ---------------- PART 10: printStatusLabel ----------------
@@ -245,7 +238,19 @@ void showStatus()
 }
 
 // ---------------- PART 14: printReportHeader ----------------
-// Abu Bakar do this part.
+void printReportHeader() {
+    cout << "\n";
+    cout << "AUTO-RUN REPORT\n";
+
+    cout << setw(4) << "Day"
+         << setw(8) << "Oxygen"
+         << setw(8) << "Water"
+         << setw(8) << "Power"
+         << setw(8) << "Food"
+         << "  Event / rule applied\n";
+
+    cout << "------------------------------------------------------------\n";
+}
 
 // ---------------- PART 15: printDayRow ----------------
 // Wareesha do this part.
@@ -309,7 +314,7 @@ void resetGame()
     }
 }
 // ---------------- PART 19: showFinalReport ----------------
-// Abu Bakar do this part.
+
 
 // ---------------- PART 20: setSeed ----------------
 // Wareesha do this part.
@@ -382,7 +387,20 @@ void (applyEvent)
 // Eshaal do this part.
 
 // ---------------- PART 24: simulateSol ----------------
-// Abu Bakar do this part.
+
+void simulateSol(int autoMode) {
+    for (int i = 1; i <= RULE_SLOTS; i++) {
+        fired[i] = 0;
+    }
+
+    if (autoMode == 1) {
+        applyRules();
+    }
+
+    generateEvent();
+    applyEvent();
+    updateResources();
+}
 
 // ---------------- PART 25: manualMode ----------------
 // Wareesha do this part.
