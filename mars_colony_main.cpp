@@ -9,7 +9,103 @@
 // =====================================================================
 
 // PART 0 (shared top of the file: #include lines, constants, global variables, prototypes):
-// Wareesha pastes it here, above all the parts. Everyone uses the same names.
+#include <iostream>
+#include <iomanip>
+#include <cstdlib>
+#include <ctime>
+#include <string>
+using namespace std;
+
+// PART 0.2 - CONSTANTS
+const int TOTAL_DAYS = 30;
+const int TOTAL_WORKERS = 20;
+const int START_VALUE = 80;
+const int MAX_VALUE = 100;
+const int OXYGEN_USE = 4;
+const int WATER_USE = 4;
+const int POWER_USE = 3;
+const int FOOD_USE = 4;
+const int BAR_WIDTH = 10;
+const int CADET_DAY = 15;
+const int POWER_LOW_LIMIT = 30;
+const int WATER_LOW_LIMIT = 20;
+const int EVENT_CHANCE = 30;
+const int STORM_DAMAGE = 25;
+const int OTHER_DAMAGE = 20;
+const int SUPPLY_BONUS = 15;
+const int REPAIR_PERCENT = 10;
+const int REPAIR_MAX = 50;
+const int RANK_SCORE = 350;
+const int RULE_SLOTS = 3;
+
+// PART 0.3 - JOB AND RESOURCE CODES
+const int OXYGEN = 1;
+const int WATER = 2;
+const int POWER = 3;
+const int FOOD = 4;
+const int REPAIR = 5;
+
+// PART 0.4 - GLOBAL VARIABLES AND ARRAYS
+int resource[5];
+int workers[6];
+int plan[6];
+
+string names[6] = {"", "Oxygen", "Water", "Power", "Food", "Repair"};
+
+string playerName;
+
+int day, daysSurvived;
+int eventsSurvived, rulesApplied;
+int lostDay, lostResource;
+int seed;
+int eventType, eventBase, eventAmount;
+int powerShortage, waterShortage;
+
+int fired[RULE_SLOTS + 1];
+int ruleUsed[RULE_SLOTS + 1];
+int ruleRes[RULE_SLOTS + 1];
+int ruleThr[RULE_SLOTS + 1];
+int ruleFrom[RULE_SLOTS + 1];
+int ruleTo[RULE_SLOTS + 1];
+int ruleN[RULE_SLOTS + 1];
+
+int showTable;
+
+// PART 0.5 - FUNCTION PROTOTYPES
+int getValidInt(int low, int high);
+void showMainMenu();
+void getWorkers();
+int askYesNo();
+int askPlayAgain();
+void applyRules();
+void getRule(int slot);
+int clamp(int value);
+void printName(int code);
+void printStatusLabel(int value);
+void printBar(int value, int width = BAR_WIDTH);
+void printEventText();
+void showStatus();
+void printReportHeader();
+void printDayRow();
+void printRule(int no);
+int checkEnd();
+void resetGame();
+void showFinalReport(int result);
+void setSeed(int reuse);
+void generateEvent();
+void applyEvent();
+void updateResources();
+void simulateSol(int autoMode);
+void manualMode();
+void autoRunMode();
+int getResource(int code);
+int getJobWorkers(int job);
+void addJobWorkers(int job, int amount);
+int moveWorkers(int fromJob, int toJob, int amount);
+int applyOneRule(int slot);
+void howToPlay();
+int calcScore(int days, int avg, int events);
+int getRank(int result, int score, int lostSol);
 
 // ---------------- PART 1: getValidInt ----------------
 
