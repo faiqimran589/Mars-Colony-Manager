@@ -318,7 +318,65 @@ void resetGame()
 // Faiq do this part.
 
 // ---------------- PART 22: applyEvent ----------------
-// Areeb do this part.
+void (applyEvent)
+{
+    if (eventType == 0)
+    {
+        return;
+    }
+    int reduction = workers[REPAIR] * REPAIR_PERCENT;
+    if (reduction > REPAIR_MAX)
+    {
+        reduction = REPAIR_MAX;
+    }
+    if (eventType == 1)
+    {
+        eventBase = STORM_DAMAGE;
+    } 
+    else if (eventType <= 4)
+    {
+        eventBase = OTHER_DAMAGE;
+    }
+    else 
+    {
+        eventBase = SUPPLY_BONUS;
+    }
+    if (eventType <= 4)
+    {
+        eventAmount = eventBase - (eventBase * reduction/100);
+    }
+    else
+    {
+        eventAmount = eventBase;
+    }
+    switch (eventType)
+    {
+        case 1:
+        resource[POWER] = clamp(resource[POWER] - eventAmount);
+        break;
+
+        case 2:
+        resource[OXYGEN] = clamp(resource[OXYGEN] - eventAmount);
+        break;
+
+        case 3:
+        resource[WATER] = clamp(resource[WATER] - eventAmount);
+        break;
+
+        case 4:
+        resource[FOOD] = clamp(resource[FOOD] - eventAmount);
+        break;
+
+        case 5:
+        resource[WATER] = clamp(resource[WATER] + eventAmount);
+        resource[FOOD] = clamp(resource[FOOD] + eventAmount);
+        break;
+    }
+    if (eventType >= 1 && eventType <= 4)
+    {
+        eventsSurvived++;
+    }
+}
 
 // ---------------- PART 23: updateResources ----------------
 // Eshaal do this part.
