@@ -136,7 +136,29 @@ void showMainMenu ()
 }
 
 // ---------------- PART 3: getWorkers ----------------
-// Eshaal do this part.
+void getWorkers()
+{
+    int total;
+
+    do
+    {
+        total = 0;
+
+        for (int job = OXYGEN; job <= REPAIR; job++)
+        {
+            cout << names[job] << " workers: ";
+            workers[job] = getValidInt(0, TOTAL_WORKERS);
+            total = total + workers[job];
+        }
+
+        if (total != TOTAL_WORKERS)
+        {
+            cout << "Total is " << total
+                 << ". It must be exactly 20. Enter all jobs again." << endl;
+        }
+
+    } while (total != TOTAL_WORKERS);
+}
 
 // ---------------- PART 4: askYesNo ----------------
 int askYesNo(){
@@ -191,10 +213,34 @@ void getRule(int slot)
 } 
 
 // ---------------- PART 8: clamp ----------------
-// Eshaal do this part.
+int clamp(int value)
+{
+    if (value > MAX_VALUE)
+    {
+        value = MAX_VALUE;
+    }
+
+    if (value < 0)
+    {
+        value = 0;
+    }
+
+    return value;
+}
 
 // ---------------- PART 9: printName ----------------
-// Abu Bakar do this part.
+void printReportHeader(){
+    cout << "\n";
+    cout << "AUTO-RUN REPORT\n";
+    cout << setw(4) << "Day"
+            << setw(8) << "Oxygen"
+            << setw(8) << "Water"
+            << setw(8) << "Power"
+            << setw(8) << "Food"
+            << "Event /rule applied\n";
+
+            cout << "-----------------------------------------------\n";
+}
 
 // ---------------- PART 10: printStatusLabel ----------------
 // Wareesha do this part.
@@ -245,7 +291,54 @@ void printEventText()
 }
 
 // ---------------- PART 13: showStatus ----------------
-// Eshaal do this part.
+void showStatus()
+{
+    cout << endl << "SOL " << day << " / " << TOTAL_DAYS << endl;
+
+    for (int i = OXYGEN; i <= FOOD; i++)
+    {
+        printName(i);
+        cout << " ";
+        printBar(resource[i]);
+        cout << " " << setw(3) << resource[i] << "% ";
+        printStatusLabel(resource[i]);
+        cout << endl;
+    }
+
+    cout << "------------------------------" << endl;
+
+    cout << "Workers: ";
+
+    for (int j = OXYGEN; j <= REPAIR; j++)
+    {
+        cout << workers[j] << " | ";
+    }
+
+    cout << endl;
+
+    if (eventType != 0)
+    {
+        cout << "EVENT: ";
+        printEventText();
+        cout << endl;
+    }
+    else
+    {
+        cout << "No event today" << endl;
+    }
+
+    if (powerShortage == 1)
+    {
+        cout << "Low power: Oxygen and Water production was halved." << endl;
+    }
+
+    if (waterShortage == 1)
+    {
+        cout << "Low water: Food production was halved." << endl;
+    }
+
+    cout << "------------------------------" << endl;
+}
 
 // ---------------- PART 14: printReportHeader ----------------
 // Abu Bakar do this part.
@@ -287,8 +380,30 @@ int checkEnd()
 }
 
 // ---------------- PART 18: resetGame ----------------
-// Eshaal do this part.
+void resetGame()
+{
+    for (int i = OXYGEN; i <= FOOD; i++)
+    {
+        resource[i] = START_VALUE;
+    }
 
+    day = 0;
+    daysSurvived = 0;
+    eventsSurvived = 0;
+    rulesApplied = 0;
+    lostDay = 0;
+    lostResource = 0;
+    eventType = 0;
+    eventBase = 0;
+    eventAmount = 0;
+    powerShortage = 0;
+    waterShortage = 0;
+
+    for (int i = 1; i <= RULE_SLOTS; i++)
+    {
+        fired[i] = 0;
+    }
+}
 // ---------------- PART 19: showFinalReport ----------------
 // Abu Bakar do this part.
 
@@ -299,7 +414,65 @@ int checkEnd()
 // Faiq do this part.
 
 // ---------------- PART 22: applyEvent ----------------
-// Areeb do this part.
+void (applyEvent)
+{
+    if (eventType == 0)
+    {
+        return;
+    }
+    int reduction = workers[REPAIR] * REPAIR_PERCENT;
+    if (reduction > REPAIR_MAX)
+    {
+        reduction = REPAIR_MAX;
+    }
+    if (eventType == 1)
+    {
+        eventBase = STORM_DAMAGE;
+    } 
+    else if (eventType <= 4)
+    {
+        eventBase = OTHER_DAMAGE;
+    }
+    else 
+    {
+        eventBase = SUPPLY_BONUS;
+    }
+    if (eventType <= 4)
+    {
+        eventAmount = eventBase - (eventBase * reduction/100);
+    }
+    else
+    {
+        eventAmount = eventBase;
+    }
+    switch (eventType)
+    {
+        case 1:
+        resource[POWER] = clamp(resource[POWER] - eventAmount);
+        break;
+
+        case 2:
+        resource[OXYGEN] = clamp(resource[OXYGEN] - eventAmount);
+        break;
+
+        case 3:
+        resource[WATER] = clamp(resource[WATER] - eventAmount);
+        break;
+
+        case 4:
+        resource[FOOD] = clamp(resource[FOOD] - eventAmount);
+        break;
+
+        case 5:
+        resource[WATER] = clamp(resource[WATER] + eventAmount);
+        resource[FOOD] = clamp(resource[FOOD] + eventAmount);
+        break;
+    }
+    if (eventType >= 1 && eventType <= 4)
+    {
+        eventsSurvived++;
+    }
+}
 
 // ---------------- PART 23: updateResources ----------------
 // Eshaal do this part.
@@ -314,7 +487,14 @@ int checkEnd()
 // Faiq do this part.
 
 // ---------------- PART 27: getResource ----------------
-// Areeb do this part.
+int getResource(int code)
+{
+    if (code < OXYGEN || code > FOOD)
+    {
+        return 0;
+    }
+    return resource[code];
+}
 
 // ---------------- PART 28: getJobWorkers ----------------
 // Eshaal do this part.
@@ -329,7 +509,28 @@ int checkEnd()
 // Faiq do this part.
 
 // ---------------- PART 32: howToPlay ----------------
-// Areeb do this part.
+// Part 32 - howToPlay (Areeb)
+void howToPlay()
+{
+    cout << "\n========== HOW TO PLAY ==========" << endl;
+    cout << "Goal: Keep the colony alive for 30 sols. If any resource reaches 0, the colony is lost." << endl;
+    cout << "Resources: Oxygen, Water, Power and Food." << endl;
+    cout << "Every resource starts at 80 and stays between 0 and 100." << endl;
+    cout << "There are 20 workers in five jobs. The total must always be 20." << endl;
+    cout << "Each production worker adds 1 resource per sol." << endl;
+    cout << "Daily use: 4 Oxygen, 4 Water, 3 Power and 4 Food." << endl;
+    cout << "Power below 30 halves Oxygen and Water production." << endl;
+    cout << "Water below 20 halves Food production." << endl;
+    cout << "Events: Dust storm, equipment failure, water leak, crop disease and supply ship." << endl;
+    cout << "Each Repair worker reduces harmful event damage by 10% (up to 50%)." << endl;
+    cout << "Manual mode: Assign workers every sol. Auto-run mode: Assign workers once." << endl;
+    cout << "Balance rules move workers automatically when a resource falls below a chosen level." << endl;
+    cout << "Score = (days survived x 10) + average resources + (events survived x 5)." << endl;
+    cout << "Ranks: Commander, Survivor, Cadet and Failed Mission." << endl;
+    cout << "Press Enter to return to the menu." << endl;
+    cin.ignore(1000, '\n');
+    cin.get();
+}
 
 // ---------------- PART 33: calcScore ----------------
 // Eshaal do this part.
