@@ -40,7 +40,29 @@ void showMainMenu ()
 }
 
 // ---------------- PART 3: getWorkers ----------------
-// Eshaal do this part.
+void getWorkers()
+{
+    int total;
+
+    do
+    {
+        total = 0;
+
+        for (int job = OXYGEN; job <= REPAIR; job++)
+        {
+            cout << names[job] << " workers: ";
+            workers[job] = getValidInt(0, TOTAL_WORKERS);
+            total = total + workers[job];
+        }
+
+        if (total != TOTAL_WORKERS)
+        {
+            cout << "Total is " << total
+                 << ". It must be exactly 20. Enter all jobs again." << endl;
+        }
+
+    } while (total != TOTAL_WORKERS);
+}
 
 // ---------------- PART 4: askYesNo ----------------
 int askYesNo(){
@@ -95,7 +117,20 @@ void getRule(int slot)
 } 
 
 // ---------------- PART 8: clamp ----------------
-// Eshaal do this part.
+int clamp(int value)
+{
+    if (value > MAX_VALUE)
+    {
+        value = MAX_VALUE;
+    }
+
+    if (value < 0)
+    {
+        value = 0;
+    }
+
+    return value;
+}
 
 // ---------------- PART 9: printName ----------------
 void printReportHeader(){
@@ -160,7 +195,54 @@ void printEventText()
 }
 
 // ---------------- PART 13: showStatus ----------------
-// Eshaal do this part.
+void showStatus()
+{
+    cout << endl << "SOL " << day << " / " << TOTAL_DAYS << endl;
+
+    for (int i = OXYGEN; i <= FOOD; i++)
+    {
+        printName(i);
+        cout << " ";
+        printBar(resource[i]);
+        cout << " " << setw(3) << resource[i] << "% ";
+        printStatusLabel(resource[i]);
+        cout << endl;
+    }
+
+    cout << "------------------------------" << endl;
+
+    cout << "Workers: ";
+
+    for (int j = OXYGEN; j <= REPAIR; j++)
+    {
+        cout << workers[j] << " | ";
+    }
+
+    cout << endl;
+
+    if (eventType != 0)
+    {
+        cout << "EVENT: ";
+        printEventText();
+        cout << endl;
+    }
+    else
+    {
+        cout << "No event today" << endl;
+    }
+
+    if (powerShortage == 1)
+    {
+        cout << "Low power: Oxygen and Water production was halved." << endl;
+    }
+
+    if (waterShortage == 1)
+    {
+        cout << "Low water: Food production was halved." << endl;
+    }
+
+    cout << "------------------------------" << endl;
+}
 
 // ---------------- PART 14: printReportHeader ----------------
 // Abu Bakar do this part.
@@ -202,8 +284,30 @@ int checkEnd()
 }
 
 // ---------------- PART 18: resetGame ----------------
-// Eshaal do this part.
+void resetGame()
+{
+    for (int i = OXYGEN; i <= FOOD; i++)
+    {
+        resource[i] = START_VALUE;
+    }
 
+    day = 0;
+    daysSurvived = 0;
+    eventsSurvived = 0;
+    rulesApplied = 0;
+    lostDay = 0;
+    lostResource = 0;
+    eventType = 0;
+    eventBase = 0;
+    eventAmount = 0;
+    powerShortage = 0;
+    waterShortage = 0;
+
+    for (int i = 1; i <= RULE_SLOTS; i++)
+    {
+        fired[i] = 0;
+    }
+}
 // ---------------- PART 19: showFinalReport ----------------
 // Abu Bakar do this part.
 
