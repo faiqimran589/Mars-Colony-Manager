@@ -413,7 +413,28 @@ int getResource(int code)
 // Faiq do this part.
 
 // ---------------- PART 32: howToPlay ----------------
-// Areeb do this part.
+// Part 32 - howToPlay (Areeb)
+void howToPlay()
+{
+    cout << "\n========== HOW TO PLAY ==========" << endl;
+    cout << "Goal: Keep the colony alive for 30 sols. If any resource reaches 0, the colony is lost." << endl;
+    cout << "Resources: Oxygen, Water, Power and Food." << endl;
+    cout << "Every resource starts at 80 and stays between 0 and 100." << endl;
+    cout << "There are 20 workers in five jobs. The total must always be 20." << endl;
+    cout << "Each production worker adds 1 resource per sol." << endl;
+    cout << "Daily use: 4 Oxygen, 4 Water, 3 Power and 4 Food." << endl;
+    cout << "Power below 30 halves Oxygen and Water production." << endl;
+    cout << "Water below 20 halves Food production." << endl;
+    cout << "Events: Dust storm, equipment failure, water leak, crop disease and supply ship." << endl;
+    cout << "Each Repair worker reduces harmful event damage by 10% (up to 50%)." << endl;
+    cout << "Manual mode: Assign workers every sol. Auto-run mode: Assign workers once." << endl;
+    cout << "Balance rules move workers automatically when a resource falls below a chosen level." << endl;
+    cout << "Score = (days survived x 10) + average resources + (events survived x 5)." << endl;
+    cout << "Ranks: Commander, Survivor, Cadet and Failed Mission." << endl;
+    cout << "Press Enter to return to the menu." << endl;
+    cin.ignore(1000, '\n');
+    cin.get();
+}
 
 // ---------------- PART 33: calcScore ----------------
 // Eshaal do this part.
