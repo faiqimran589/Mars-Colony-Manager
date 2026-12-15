@@ -391,7 +391,14 @@ void (applyEvent)
 // Faiq do this part.
 
 // ---------------- PART 27: getResource ----------------
-// Areeb do this part.
+int getResource(int code)
+{
+    if (code < OXYGEN || code > FOOD)
+    {
+        return 0;
+    }
+    return resource[code];
+}
 
 // ---------------- PART 28: getJobWorkers ----------------
 // Eshaal do this part.
