@@ -229,17 +229,10 @@ int clamp(int value)
 }
 
 // ---------------- PART 9: printName ----------------
-void printReportHeader(){
-    cout << "\n";
-    cout << "AUTO-RUN REPORT\n";
-    cout << setw(4) << "Day"
-            << setw(8) << "Oxygen"
-            << setw(8) << "Water"
-            << setw(8) << "Power"
-            << setw(8) << "Food"
-            << "Event /rule applied\n";
-
-            cout << "-----------------------------------------------\n";
+void printName(int code) {
+    if (code >= OXYGEN && code <= REPAIR) {
+        cout << names[code];
+    }
 }
 
 // ---------------- PART 10: printStatusLabel ----------------
@@ -341,7 +334,19 @@ void showStatus()
 }
 
 // ---------------- PART 14: printReportHeader ----------------
-// Abu Bakar do this part.
+void printReportHeader() {
+    cout << "\n";
+    cout << "AUTO-RUN REPORT\n";
+
+    cout << setw(4) << "Day"
+         << setw(8) << "Oxygen"
+         << setw(8) << "Water"
+         << setw(8) << "Power"
+         << setw(8) << "Food"
+         << "  Event / rule applied\n";
+
+    cout << "------------------------------------------------------------\n";
+}
 
 // ---------------- PART 15: printDayRow ----------------
 // Wareesha do this part.
@@ -405,7 +410,7 @@ void resetGame()
     }
 }
 // ---------------- PART 19: showFinalReport ----------------
-// Abu Bakar do this part.
+
 
 // ---------------- PART 20: setSeed ----------------
 // Wareesha do this part.
@@ -475,10 +480,50 @@ void (applyEvent)
 }
 
 // ---------------- PART 23: updateResources ----------------
-// Eshaal do this part.
+// Part 23
+void updateResources()
+{
+    int oGain, wGain, fGain;
+    powerShortage = 0;
+    waterShortage = 0;
+
+    if (resource[POWER] < POWER_LOW_LIMIT)
+        powerShortage = 1;
+
+    if (resource[WATER] < WATER_LOW_LIMIT)
+        waterShortage = 1;
+    oGain = workers[OXYGEN];
+    wGain = workers[WATER];
+    fGain = workers[FOOD];
+
+    if (powerShortage == 1)
+    {
+        oGain = oGain / 2;
+        wGain = wGain / 2;
+    }
+    if (waterShortage == 1)
+        fGain = fGain / 2;
+    resource[OXYGEN] = clamp(resource[OXYGEN] + oGain - OXYGEN_USE);
+    resource[WATER] = clamp(resource[WATER] + wGain - WATER_USE);
+    resource[POWER] = clamp(resource[POWER] + workers[POWER] - POWER_USE);
+    resource[FOOD] = clamp(resource[FOOD] + fGain - FOOD_USE);
+}
 
 // ---------------- PART 24: simulateSol ----------------
-// Abu Bakar do this part.
+
+void simulateSol(int autoMode) {
+    for (int i = 1; i <= RULE_SLOTS; i++) {
+        fired[i] = 0;
+    }
+
+    if (autoMode == 1) {
+        applyRules();
+    }
+
+    generateEvent();
+    applyEvent();
+    updateResources();
+}
 
 // ---------------- PART 25: manualMode ----------------
 // Wareesha do this part.
@@ -497,7 +542,14 @@ int getResource(int code)
 }
 
 // ---------------- PART 28: getJobWorkers ----------------
-// Eshaal do this part.
+int getJobWorkers(int job)
+{
+    if (job < OXYGEN || job > REPAIR)
+    {
+      return 0;
+    }
+     return workers[job];
+}
 
 // ---------------- PART 29: addJobWorkers ----------------
 // Abu Bakar do this part.
