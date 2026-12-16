@@ -505,7 +505,104 @@ void resetGame()
     }
 }
 // ---------------- PART 19: showFinalReport ----------------
+void showFinalReport(int result) {
+    int weakest, weakestValue, avg, score, rank;
+    int order[5] = {0, OXYGEN, WATER, POWER, FOOD};
 
+    cout << "\n========== FINAL RESULT ==========\n";
+    cout << "Commander : " << playerName << "\n";
+
+    if (result == 1) {
+        cout << "Result : COLONY SURVIVED 30 SOLS\n";
+    }
+    else {
+        cout << "Result : COLONY LOST ON SOL " << lostDay << " (";
+        printName(lostResource);
+        cout << " = 0)\n";
+    }
+
+    cout << "Events survived: " << eventsSurvived
+         << "   Rules applied: " << rulesApplied << "\n";
+
+    for (int i = 1; i < 4; i++) {
+        for (int j = 1; j <= 4 - i; j++) {
+            if (resource[order[j]] > resource[order[j + 1]]) {
+                int temp = order[j];
+                order[j] = order[j + 1];
+                order[j + 1] = temp;
+            }
+        }
+    }
+
+    weakest = order[1];
+    weakestValue = resource[weakest];
+
+    cout << "Weakest resource: ";
+    printName(weakest);
+    cout << " " << weakestValue << "% (Sol ";
+
+    if (result == 1) {
+        cout << TOTAL_DAYS;
+    }
+    else {
+        cout << lostDay;
+    }
+
+    cout << ")\n";
+
+    cout << "Resources weakest to strongest: ";
+
+    for (int i = 1; i <= 4; i++) {
+        printName(order[i]);
+        cout << " " << resource[order[i]] << "% ";
+    }
+
+    cout << "\n";
+
+    avg = (resource[OXYGEN] + resource[WATER] +
+           resource[POWER] + resource[FOOD]) / 4;
+
+    score = calcScore(daysSurvived, avg, eventsSurvived);
+
+    cout << "Score : " << score << "\n";
+
+    rank = getRank(result, score, lostDay);
+
+    cout << "Rank : ";
+
+    switch (rank) {
+        case 1:
+            cout << "COMMANDER";
+            break;
+
+        case 2:
+            cout << "SURVIVOR";
+            break;
+
+        case 3:
+            cout << "CADET";
+            break;
+
+        case 4:
+            cout << "FAILED MISSION";
+            break;
+    }
+
+    cout << "\n";
+    if (result == 1) {
+        printName(weakest);
+        cout << " was your weakest resource.\n";
+    }
+    else {
+        cout << "Put more workers on ";
+        printName(lostResource);
+        cout << "\n";
+    }
+    cout << "Seed: " << seed
+         << " (choose s on Play again to replay the same events)\n";
+
+    cout << "==================================\n";
+}
 
 // ---------------- PART 20: setSeed ----------------
 void setSeed(int reuse)
@@ -709,7 +806,11 @@ int getJobWorkers(int job)
 }
 
 // ---------------- PART 29: addJobWorkers ----------------
-// Abu Bakar do this part.
+void addJobWorkers(int job, int amount) {
+    if (job >= OXYGEN && job <= REPAIR) {
+        workers[job] = workers[job] + amount;
+    }
+}
 
 // ---------------- PART 30: moveWorkers ----------------
 int moveWorkers(int fromJob, int toJob, int amount)
@@ -764,7 +865,24 @@ int calcScore(int days, int avg, int events)
   return days * 10 + avg + events * 5;
 }
 // ---------------- PART 34: getRank ----------------
-// Abu Bakar do this part.
+int getRank(int result, int score, int lostSol) {
+    if (result == 1) {
+        if (score >= RANK_SCORE) {
+            return 1;
+        }
+        else {
+            return 2;
+        }
+    }
+    else {
+        if (lostSol >= CADET_DAY) {
+            return 3;
+        }
+        else {
+            return 4;
+        }
+    }
+}
 
 // ---------------- PART 35: main (menu loop) ----------------
 int main()
