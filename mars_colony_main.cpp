@@ -508,7 +508,15 @@ void resetGame()
 
 
 // ---------------- PART 20: setSeed ----------------
-// Wareesha do this part.
+void setSeed(int reuse)
+{
+    if (reuse == 0)
+    {
+        seed = (int)time(0);
+    }
+
+    srand(seed);
+}
 
 // ---------------- PART 21: generateEvent ----------------
 // Faiq do this part.
