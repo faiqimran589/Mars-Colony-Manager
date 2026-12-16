@@ -488,8 +488,12 @@ void howToPlay()
     cin.get();
 }
 
-// ---------------- PART 33: calcScore ----------------
-// Eshaal do this part.
+// ---------------- PART 33: calcScore ------------
+int calcScore(int days, int avg, int events)
+{
+  return days * 10 + avg + events * 5;
+}
+
 
 // ---------------- PART 34: getRank ----------------
 // Abu Bakar do this part.
