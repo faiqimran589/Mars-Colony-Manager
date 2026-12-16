@@ -133,17 +133,10 @@ int clamp(int value)
 }
 
 // ---------------- PART 9: printName ----------------
-void printReportHeader(){
-    cout << "\n";
-    cout << "AUTO-RUN REPORT\n";
-    cout << setw(4) << "Day"
-            << setw(8) << "Oxygen"
-            << setw(8) << "Water"
-            << setw(8) << "Power"
-            << setw(8) << "Food"
-            << "Event /rule applied\n";
-
-            cout << "-----------------------------------------------\n";
+void printName(int code) {
+    if (code >= OXYGEN && code <= REPAIR) {
+        cout << names[code];
+    }
 }
 
 // ---------------- PART 10: printStatusLabel ----------------
@@ -245,7 +238,19 @@ void showStatus()
 }
 
 // ---------------- PART 14: printReportHeader ----------------
-// Abu Bakar do this part.
+void printReportHeader() {
+    cout << "\n";
+    cout << "AUTO-RUN REPORT\n";
+
+    cout << setw(4) << "Day"
+         << setw(8) << "Oxygen"
+         << setw(8) << "Water"
+         << setw(8) << "Power"
+         << setw(8) << "Food"
+         << "  Event / rule applied\n";
+
+    cout << "------------------------------------------------------------\n";
+}
 
 // ---------------- PART 15: printDayRow ----------------
 // Wareesha do this part.
@@ -309,7 +314,7 @@ void resetGame()
     }
 }
 // ---------------- PART 19: showFinalReport ----------------
-// Abu Bakar do this part.
+
 
 // ---------------- PART 20: setSeed ----------------
 // Wareesha do this part.
@@ -318,7 +323,65 @@ void resetGame()
 // Faiq do this part.
 
 // ---------------- PART 22: applyEvent ----------------
-// Areeb do this part.
+void (applyEvent)
+{
+    if (eventType == 0)
+    {
+        return;
+    }
+    int reduction = workers[REPAIR] * REPAIR_PERCENT;
+    if (reduction > REPAIR_MAX)
+    {
+        reduction = REPAIR_MAX;
+    }
+    if (eventType == 1)
+    {
+        eventBase = STORM_DAMAGE;
+    } 
+    else if (eventType <= 4)
+    {
+        eventBase = OTHER_DAMAGE;
+    }
+    else 
+    {
+        eventBase = SUPPLY_BONUS;
+    }
+    if (eventType <= 4)
+    {
+        eventAmount = eventBase - (eventBase * reduction/100);
+    }
+    else
+    {
+        eventAmount = eventBase;
+    }
+    switch (eventType)
+    {
+        case 1:
+        resource[POWER] = clamp(resource[POWER] - eventAmount);
+        break;
+
+        case 2:
+        resource[OXYGEN] = clamp(resource[OXYGEN] - eventAmount);
+        break;
+
+        case 3:
+        resource[WATER] = clamp(resource[WATER] - eventAmount);
+        break;
+
+        case 4:
+        resource[FOOD] = clamp(resource[FOOD] - eventAmount);
+        break;
+
+        case 5:
+        resource[WATER] = clamp(resource[WATER] + eventAmount);
+        resource[FOOD] = clamp(resource[FOOD] + eventAmount);
+        break;
+    }
+    if (eventType >= 1 && eventType <= 4)
+    {
+        eventsSurvived++;
+    }
+}
 
 // ---------------- PART 23: updateResources ----------------
 // Part 23
@@ -351,7 +414,20 @@ void updateResources()
 }
 
 // ---------------- PART 24: simulateSol ----------------
-// Abu Bakar do this part.
+
+void simulateSol(int autoMode) {
+    for (int i = 1; i <= RULE_SLOTS; i++) {
+        fired[i] = 0;
+    }
+
+    if (autoMode == 1) {
+        applyRules();
+    }
+
+    generateEvent();
+    applyEvent();
+    updateResources();
+}
 
 // ---------------- PART 25: manualMode ----------------
 // Wareesha do this part.
@@ -360,7 +436,14 @@ void updateResources()
 // Faiq do this part.
 
 // ---------------- PART 27: getResource ----------------
-// Areeb do this part.
+int getResource(int code)
+{
+    if (code < OXYGEN || code > FOOD)
+    {
+        return 0;
+    }
+    return resource[code];
+}
 
 // ---------------- PART 28: getJobWorkers ----------------
 int getJobWorkers(int job)
@@ -382,7 +465,28 @@ int getJobWorkers(int job)
 // Faiq do this part.
 
 // ---------------- PART 32: howToPlay ----------------
-// Areeb do this part.
+// Part 32 - howToPlay (Areeb)
+void howToPlay()
+{
+    cout << "\n========== HOW TO PLAY ==========" << endl;
+    cout << "Goal: Keep the colony alive for 30 sols. If any resource reaches 0, the colony is lost." << endl;
+    cout << "Resources: Oxygen, Water, Power and Food." << endl;
+    cout << "Every resource starts at 80 and stays between 0 and 100." << endl;
+    cout << "There are 20 workers in five jobs. The total must always be 20." << endl;
+    cout << "Each production worker adds 1 resource per sol." << endl;
+    cout << "Daily use: 4 Oxygen, 4 Water, 3 Power and 4 Food." << endl;
+    cout << "Power below 30 halves Oxygen and Water production." << endl;
+    cout << "Water below 20 halves Food production." << endl;
+    cout << "Events: Dust storm, equipment failure, water leak, crop disease and supply ship." << endl;
+    cout << "Each Repair worker reduces harmful event damage by 10% (up to 50%)." << endl;
+    cout << "Manual mode: Assign workers every sol. Auto-run mode: Assign workers once." << endl;
+    cout << "Balance rules move workers automatically when a resource falls below a chosen level." << endl;
+    cout << "Score = (days survived x 10) + average resources + (events survived x 5)." << endl;
+    cout << "Ranks: Commander, Survivor, Cadet and Failed Mission." << endl;
+    cout << "Press Enter to return to the menu." << endl;
+    cin.ignore(1000, '\n');
+    cin.get();
+}
 
 // ---------------- PART 33: calcScore ----------------
 // Eshaal do this part.
