@@ -712,7 +712,24 @@ int getJobWorkers(int job)
 // Abu Bakar do this part.
 
 // ---------------- PART 30: moveWorkers ----------------
-// Wareesha do this part.
+int moveWorkers(int fromJob, int toJob, int amount)
+{
+    if (fromJob < OXYGEN || fromJob > REPAIR ||
+        toJob < OXYGEN || toJob > REPAIR ||
+        fromJob == toJob || amount <= 0)
+    {
+        return 0;
+    }
+
+    if (getJobWorkers(fromJob) >= amount)
+    {
+        addJobWorkers(fromJob, -amount);
+        addJobWorkers(toJob, amount);
+        return 1;
+    }
+
+    return 0;
+}
 
 // ---------------- PART 31: applyOneRule ----------------
 // Faiq do this part.
