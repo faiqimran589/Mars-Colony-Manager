@@ -397,7 +397,54 @@ void printReportHeader() {
 }
 
 // ---------------- PART 15: printDayRow ----------------
-// Wareesha do this part.
+void printDayRow()
+{
+    cout << setw(4) << day;
+
+    for (int i = OXYGEN; i <= FOOD; i++)
+    {
+        cout << setw(8) << resource[i];
+    }
+
+    cout << "  ";
+
+    int printed = 0;
+
+    if (eventType != 0)
+    {
+        printEventText();
+        cout << " ";
+        printed = 1;
+    }
+
+    for (int i = 1; i <= RULE_SLOTS; i++)
+    {
+        if (fired[i] == 1)
+        {
+            cout << "[Rule " << i << "] ";
+            printed = 1;
+        }
+    }
+
+    if (powerShortage == 1)
+    {
+        cout << "Low power: production halved ";
+        printed = 1;
+    }
+
+    if (waterShortage == 1)
+    {
+        cout << "Low water: food production halved ";
+        printed = 1;
+    }
+
+    if (printed == 0)
+    {
+        cout << "-";
+    }
+
+    cout << endl;
+}
 
 // ---------------- PART 16: printRule ----------------
 void printRule(int no){
