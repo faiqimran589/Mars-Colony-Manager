@@ -321,7 +321,34 @@ void resetGame()
 // Areeb do this part.
 
 // ---------------- PART 23: updateResources ----------------
-// Eshaal do this part.
+// Part 23
+void updateResources()
+{
+    int oGain, wGain, fGain;
+    powerShortage = 0;
+    waterShortage = 0;
+
+    if (resource[POWER] < POWER_LOW_LIMIT)
+        powerShortage = 1;
+
+    if (resource[WATER] < WATER_LOW_LIMIT)
+        waterShortage = 1;
+    oGain = workers[OXYGEN];
+    wGain = workers[WATER];
+    fGain = workers[FOOD];
+
+    if (powerShortage == 1)
+    {
+        oGain = oGain / 2;
+        wGain = wGain / 2;
+    }
+    if (waterShortage == 1)
+        fGain = fGain / 2;
+    resource[OXYGEN] = clamp(resource[OXYGEN] + oGain - OXYGEN_USE);
+    resource[WATER] = clamp(resource[WATER] + wGain - WATER_USE);
+    resource[POWER] = clamp(resource[POWER] + workers[POWER] - POWER_USE);
+    resource[FOOD] = clamp(resource[FOOD] + fGain - FOOD_USE);
+}
 
 // ---------------- PART 24: simulateSol ----------------
 // Abu Bakar do this part.
@@ -336,7 +363,14 @@ void resetGame()
 // Areeb do this part.
 
 // ---------------- PART 28: getJobWorkers ----------------
-// Eshaal do this part.
+int getJobWorkers(int job)
+{
+    if (job < OXYGEN || job > REPAIR)
+    {
+       return 0;
+    }
+      return workers[job];
+}
 
 // ---------------- PART 29: addJobWorkers ----------------
 // Abu Bakar do this part.
