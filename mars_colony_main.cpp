@@ -367,9 +367,9 @@ int getJobWorkers(int job)
 {
     if (job < OXYGEN || job > REPAIR)
     {
-       return 0;
+      return 0;
     }
-      return workers[job];
+     return workers[job];
 }
 
 // ---------------- PART 29: addJobWorkers ----------------
