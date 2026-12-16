@@ -269,7 +269,22 @@ void printName(int code) {
 }
 
 // ---------------- PART 10: printStatusLabel ----------------
-// Wareesha do this part.
+
+void printStatusLabel(int value)
+{
+    if (value < 20)
+    {
+        cout << "CRITICAL";
+    }
+    else if (value < 50)
+    {
+        cout << "LOW";
+    }
+    else
+    {
+        cout << "OK";
+    }
+}
 
 // ---------------- PART 11: printBar ----------------
 void printBar(int value,int width){
