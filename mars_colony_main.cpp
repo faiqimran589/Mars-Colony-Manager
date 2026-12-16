@@ -9,7 +9,103 @@
 // =====================================================================
 
 // PART 0 (shared top of the file: #include lines, constants, global variables, prototypes):
-// Wareesha pastes it here, above all the parts. Everyone uses the same names.
+#include <iostream>
+#include <iomanip>
+#include <cstdlib>
+#include <ctime>
+#include <string>
+using namespace std;
+
+// PART 0.2 - CONSTANTS
+const int TOTAL_DAYS = 30;
+const int TOTAL_WORKERS = 20;
+const int START_VALUE = 80;
+const int MAX_VALUE = 100;
+const int OXYGEN_USE = 4;
+const int WATER_USE = 4;
+const int POWER_USE = 3;
+const int FOOD_USE = 4;
+const int BAR_WIDTH = 10;
+const int CADET_DAY = 15;
+const int POWER_LOW_LIMIT = 30;
+const int WATER_LOW_LIMIT = 20;
+const int EVENT_CHANCE = 30;
+const int STORM_DAMAGE = 25;
+const int OTHER_DAMAGE = 20;
+const int SUPPLY_BONUS = 15;
+const int REPAIR_PERCENT = 10;
+const int REPAIR_MAX = 50;
+const int RANK_SCORE = 350;
+const int RULE_SLOTS = 3;
+
+// PART 0.3 - JOB AND RESOURCE CODES
+const int OXYGEN = 1;
+const int WATER = 2;
+const int POWER = 3;
+const int FOOD = 4;
+const int REPAIR = 5;
+
+// PART 0.4 - GLOBAL VARIABLES AND ARRAYS
+int resource[5];
+int workers[6];
+int plan[6];
+
+string names[6] = {"", "Oxygen", "Water", "Power", "Food", "Repair"};
+
+string playerName;
+
+int day, daysSurvived;
+int eventsSurvived, rulesApplied;
+int lostDay, lostResource;
+int seed;
+int eventType, eventBase, eventAmount;
+int powerShortage, waterShortage;
+
+int fired[RULE_SLOTS + 1];
+int ruleUsed[RULE_SLOTS + 1];
+int ruleRes[RULE_SLOTS + 1];
+int ruleThr[RULE_SLOTS + 1];
+int ruleFrom[RULE_SLOTS + 1];
+int ruleTo[RULE_SLOTS + 1];
+int ruleN[RULE_SLOTS + 1];
+
+int showTable;
+
+// PART 0.5 - FUNCTION PROTOTYPES
+int getValidInt(int low, int high);
+void showMainMenu();
+void getWorkers();
+int askYesNo();
+int askPlayAgain();
+void applyRules();
+void getRule(int slot);
+int clamp(int value);
+void printName(int code);
+void printStatusLabel(int value);
+void printBar(int value, int width = BAR_WIDTH);
+void printEventText();
+void showStatus();
+void printReportHeader();
+void printDayRow();
+void printRule(int no);
+int checkEnd();
+void resetGame();
+void showFinalReport(int result);
+void setSeed(int reuse);
+void generateEvent();
+void applyEvent();
+void updateResources();
+void simulateSol(int autoMode);
+void manualMode();
+void autoRunMode();
+int getResource(int code);
+int getJobWorkers(int job);
+void addJobWorkers(int job, int amount);
+int moveWorkers(int fromJob, int toJob, int amount);
+int applyOneRule(int slot);
+void howToPlay();
+int calcScore(int days, int avg, int events);
+int getRank(int result, int score, int lostSol);
 
 // ---------------- PART 1: getValidInt ----------------
 
@@ -82,7 +178,40 @@ int askYesNo(){
     }
 
 // ---------------- PART 5: askPlayAgain ----------------
-// Wareesha do this part.
+
+int askPlayAgain()
+{
+    char answer;
+
+    cout << "Play again? y = new game, s = same seed, n = main menu: ";
+
+    do
+    {
+        cin >> answer;
+
+        if (answer != 'y' && answer != 'Y' &&
+            answer != 's' && answer != 'S' &&
+            answer != 'n' && answer != 'N')
+        {
+            cout << "Please type y, s or n: ";
+        }
+
+    } while (answer != 'y' && answer != 'Y' &&
+             answer != 's' && answer != 'S' &&
+             answer != 'n' && answer != 'N');
+
+    if (answer == 'y' || answer == 'Y')
+    {
+        return 1;
+    }
+
+    if (answer == 's' || answer == 'S')
+    {
+        return 2;
+    }
+
+    return 0;
+}
 
 // ---------------- PART 6: applyRules ----------------
 void applyRules()
@@ -140,7 +269,22 @@ void printName(int code) {
 }
 
 // ---------------- PART 10: printStatusLabel ----------------
-// Wareesha do this part.
+
+void printStatusLabel(int value)
+{
+    if (value < 20)
+    {
+        cout << "CRITICAL";
+    }
+    else if (value < 50)
+    {
+        cout << "LOW";
+    }
+    else
+    {
+        cout << "OK";
+    }
+}
 
 // ---------------- PART 11: printBar ----------------
 void printBar(int value,int width){
@@ -253,7 +397,54 @@ void printReportHeader() {
 }
 
 // ---------------- PART 15: printDayRow ----------------
-// Wareesha do this part.
+void printDayRow()
+{
+    cout << setw(4) << day;
+
+    for (int i = OXYGEN; i <= FOOD; i++)
+    {
+        cout << setw(8) << resource[i];
+    }
+
+    cout << "  ";
+
+    int printed = 0;
+
+    if (eventType != 0)
+    {
+        printEventText();
+        cout << " ";
+        printed = 1;
+    }
+
+    for (int i = 1; i <= RULE_SLOTS; i++)
+    {
+        if (fired[i] == 1)
+        {
+            cout << "[Rule " << i << "] ";
+            printed = 1;
+        }
+    }
+
+    if (powerShortage == 1)
+    {
+        cout << "Low power: production halved ";
+        printed = 1;
+    }
+
+    if (waterShortage == 1)
+    {
+        cout << "Low water: food production halved ";
+        printed = 1;
+    }
+
+    if (printed == 0)
+    {
+        cout << "-";
+    }
+
+    cout << endl;
+}
 
 // ---------------- PART 16: printRule ----------------
 void printRule(int no){
@@ -317,7 +508,15 @@ void resetGame()
 
 
 // ---------------- PART 20: setSeed ----------------
-// Wareesha do this part.
+void setSeed(int reuse)
+{
+    if (reuse == 0)
+    {
+        seed = (int)time(0);
+    }
+
+    srand(seed);
+}git
 
 // ---------------- PART 21: generateEvent ----------------
 // Faiq do this part.
@@ -430,7 +629,61 @@ void simulateSol(int autoMode) {
 }
 
 // ---------------- PART 25: manualMode ----------------
-// Wareesha do this part.
+void manualMode()
+{
+    int again, reuse, result;
+
+    reuse = 0;
+
+    do
+    {
+        resetGame();
+        setSeed(reuse);
+
+        cout << "\n========== MANUAL MODE ==========" << endl;
+
+        day = 1;
+
+        while (day <= TOTAL_DAYS)
+        {
+            cout << "\nAssign workers for Sol " << day
+                 << " (total must be 20)" << endl;
+
+            getWorkers();
+            simulateSol(0);
+            showStatus();
+
+            result = checkEnd();
+
+            if (result != 0)
+            {
+                break;
+            }
+
+            day++;
+        }
+
+        if (day > TOTAL_DAYS)
+        {
+            result = 1;
+            daysSurvived = TOTAL_DAYS;
+        }
+
+        showFinalReport(result);
+
+        again = askPlayAgain();
+
+        if (again == 2)
+        {
+            reuse = 1;
+        }
+        else
+        {
+            reuse = 0;
+        }
+
+    } while (again != 0);
+}
 
 // ---------------- PART 26: autoRunMode ----------------
 // Faiq do this part.
@@ -459,7 +712,24 @@ int getJobWorkers(int job)
 // Abu Bakar do this part.
 
 // ---------------- PART 30: moveWorkers ----------------
-// Wareesha do this part.
+int moveWorkers(int fromJob, int toJob, int amount)
+{
+    if (fromJob < OXYGEN || fromJob > REPAIR ||
+        toJob < OXYGEN || toJob > REPAIR ||
+        fromJob == toJob || amount <= 0)
+    {
+        return 0;
+    }
+
+    if (getJobWorkers(fromJob) >= amount)
+    {
+        addJobWorkers(fromJob, -amount);
+        addJobWorkers(toJob, amount);
+        return 1;
+    }
+
+    return 0;
+}
 
 // ---------------- PART 31: applyOneRule ----------------
 // Faiq do this part.
@@ -499,4 +769,47 @@ int calcScore(int days, int avg, int events)
 // Abu Bakar do this part.
 
 // ---------------- PART 35: main (menu loop) ----------------
-// Wareesha do this part. (Write it here, at the end of the file.)
+int main()
+{
+    int choice;
+
+    cout << "Enter your name, Commander: ";
+    getline(cin, playerName);
+
+    if (playerName == "")
+    {
+        playerName = "Unknown";
+    }
+
+    cout << "Welcome, " << playerName << "!" << endl;
+
+    do
+    {
+        showMainMenu();
+
+        choice = getValidInt(0, 3);
+
+        switch (choice)
+        {
+            case 1:
+                manualMode();
+                break;
+
+            case 2:
+                autoRunMode();
+                break;
+
+            case 3:
+                howToPlay();
+                break;
+
+            case 0:
+                cout << "Goodbye, " << playerName
+                     << ". Mission control out." << endl;
+                break;
+        }
+
+    } while (choice != 0);
+
+    return 0;
+}
