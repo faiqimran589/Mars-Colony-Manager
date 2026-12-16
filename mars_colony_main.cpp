@@ -765,4 +765,47 @@ void howToPlay()
 // Abu Bakar do this part.
 
 // ---------------- PART 35: main (menu loop) ----------------
-// Wareesha do this part. (Write it here, at the end of the file.)
+int main()
+{
+    int choice;
+
+    cout << "Enter your name, Commander: ";
+    getline(cin, playerName);
+
+    if (playerName == "")
+    {
+        playerName = "Unknown";
+    }
+
+    cout << "Welcome, " << playerName << "!" << endl;
+
+    do
+    {
+        showMainMenu();
+
+        choice = getValidInt(0, 3);
+
+        switch (choice)
+        {
+            case 1:
+                manualMode();
+                break;
+
+            case 2:
+                autoRunMode();
+                break;
+
+            case 3:
+                howToPlay();
+                break;
+
+            case 0:
+                cout << "Goodbye, " << playerName
+                     << ". Mission control out." << endl;
+                break;
+        }
+
+    } while (choice != 0);
+
+    return 0;
+}
