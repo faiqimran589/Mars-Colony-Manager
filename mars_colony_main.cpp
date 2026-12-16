@@ -178,7 +178,40 @@ int askYesNo(){
     }
 
 // ---------------- PART 5: askPlayAgain ----------------
-// Wareesha do this part.
+
+int askPlayAgain()
+{
+    char answer;
+
+    cout << "Play again? y = new game, s = same seed, n = main menu: ";
+
+    do
+    {
+        cin >> answer;
+
+        if (answer != 'y' && answer != 'Y' &&
+            answer != 's' && answer != 'S' &&
+            answer != 'n' && answer != 'N')
+        {
+            cout << "Please type y, s or n: ";
+        }
+
+    } while (answer != 'y' && answer != 'Y' &&
+             answer != 's' && answer != 'S' &&
+             answer != 'n' && answer != 'N');
+
+    if (answer == 'y' || answer == 'Y')
+    {
+        return 1;
+    }
+
+    if (answer == 's' || answer == 'S')
+    {
+        return 2;
+    }
+
+    return 0;
+}
 
 // ---------------- PART 6: applyRules ----------------
 void applyRules()
