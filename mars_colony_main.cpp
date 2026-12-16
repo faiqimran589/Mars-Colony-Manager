@@ -516,7 +516,7 @@ void setSeed(int reuse)
     }
 
     srand(seed);
-}
+}git
 
 // ---------------- PART 21: generateEvent ----------------
 // Faiq do this part.
@@ -629,7 +629,61 @@ void simulateSol(int autoMode) {
 }
 
 // ---------------- PART 25: manualMode ----------------
-// Wareesha do this part.
+void manualMode()
+{
+    int again, reuse, result;
+
+    reuse = 0;
+
+    do
+    {
+        resetGame();
+        setSeed(reuse);
+
+        cout << "\n========== MANUAL MODE ==========" << endl;
+
+        day = 1;
+
+        while (day <= TOTAL_DAYS)
+        {
+            cout << "\nAssign workers for Sol " << day
+                 << " (total must be 20)" << endl;
+
+            getWorkers();
+            simulateSol(0);
+            showStatus();
+
+            result = checkEnd();
+
+            if (result != 0)
+            {
+                break;
+            }
+
+            day++;
+        }
+
+        if (day > TOTAL_DAYS)
+        {
+            result = 1;
+            daysSurvived = TOTAL_DAYS;
+        }
+
+        showFinalReport(result);
+
+        again = askPlayAgain();
+
+        if (again == 2)
+        {
+            reuse = 1;
+        }
+        else
+        {
+            reuse = 0;
+        }
+
+    } while (again != 0);
+}
 
 // ---------------- PART 26: autoRunMode ----------------
 // Faiq do this part.
