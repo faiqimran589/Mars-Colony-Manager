@@ -228,18 +228,18 @@ void getRule(int slot)
     cout << "Trigger when resource is below (1-99): ";
     ruleThr[slot] = getValidInt(1, 99);
     cout << "Workers to get FROM job (1 Oxygen, 2 Water, 3 Power, 4 Food, 5 Repair): ";
-    ruleFROM[slot] = getValidInt(1, 5);
+    ruleFrom[slot] = getValidInt(1, 5);
     do 
     {
         cout << "Workers to send TO job (1-5, should be different from FROM job): ";
-        ruleTO[slot] = getValidInt(1, 5);
-        if (ruleTO[slot] == ruleFROM[slot])
+        ruleTo[slot] = getValidInt(1, 5);
+        if (ruleTo[slot] == ruleFrom[slot])
         {
             cout << "I SAID FROM AND TO JOBS SHOULD BE DIFFERENT BRO!";
 
         }
     }
-    while (ruleTO[slot] == ruleFROM[slot]);
+    while (ruleTo[slot] == ruleFrom[slot]);
     cout << "How many workers to move: ";
     ruleN[slot] = getValidInt(1, TOTAL_WORKERS);
     ruleUsed[slot] = 1;
@@ -629,7 +629,7 @@ void generateEvent(){
 }
 
 // ---------------- PART 22: applyEvent ----------------
-void (applyEvent)
+void applyEvent()
 {
     if (eventType == 0)
     {
