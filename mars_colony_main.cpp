@@ -616,7 +616,17 @@ void setSeed(int reuse)
 }git
 
 // ---------------- PART 21: generateEvent ----------------
-// Faiq do this part.
+void generateEvent(){
+    eventType =0;
+    eventBase =0;
+    eventAmount =0;
+    int roll=rand()%100;
+     if(roll < EVENT_CHANCE) {
+        eventType=rand()%5+1;
+
+     }
+
+}
 
 // ---------------- PART 22: applyEvent ----------------
 void (applyEvent)
@@ -783,8 +793,88 @@ void manualMode()
 }
 
 // ---------------- PART 26: autoRunMode ----------------
-// Faiq do this part.
+void autoRunMode(){
+    int ruleCount, confirm,again,reuse,result;
+    cout << "========== AUTO-RUN MODE ==========" <<endl;
+    cout << "Enter teh starting workers (total20)" << endl;
+    getWorkers();
 
+    for (int i= OXYGEN; i<=REPAIR; i++){
+        plan[i]=workers[i];
+    
+    }
+    cout << "How many balance rules (0to3)?" ;
+    ruleCount=getValidInt(0, RULE_SLOTS);
+    for (int i=1; i<=RULE_SLOTS; i++){
+        ruleUsed[i]=0;
+    }
+     for (int i=1; i<=ruleCount; i++){
+        cout <<"Rule " << i << " of " << ruleCount << endl;
+    getRule(i);
+    }
+
+    cout << "Show day by day table? 1=yes, 0=summary only:";
+    showTable = getValidInt(0,1);
+    cout << "Starting workers: ";
+
+    for (int i= OXYGEN; i<= REPAIR; i++ ){
+        cout << plan[i] << " | " ;
+    }
+    cout << endl;
+    for (int i =1; i<= RULE_SLOTS; i++){
+        printRule(i);
+    }
+
+    cout << "Run simulation? (y/n): ";
+    confirm = askYesNo();
+
+    if(confirm ==0){
+        return ;
+    }
+    reuse = 0;
+
+    do{
+        for (int i= OXYGEN; i<=REPAIR; i++){
+            workers[i]= plan[i];
+        }
+
+        resetGame();
+        setSeed(reuse);
+        if (showTable == 1){
+            printReportHeader();
+        }
+        day =1;
+        while (day <= TOTAL_DAYS){
+            simulateSol(1);
+
+            if(showTable ==1){
+                printDayRow();
+            }
+            result = checkEnd();
+
+            if (result !=0){
+                break;
+            }
+            day++;
+        }
+        if (day> TOTAL_DAYS){
+            result=1;
+            daysSurvived = TOTAL_DAYS ;
+
+        }
+        showFinalReport(result);
+
+        again = askPlayAgain();
+        if (again ==2){
+            reuse =1;
+        }
+        else{
+            reuse=0;
+        }
+
+    }while (again!=0);
+
+}
 // ---------------- PART 27: getResource ----------------
 int getResource(int code)
 {
@@ -833,7 +923,17 @@ int moveWorkers(int fromJob, int toJob, int amount)
 }
 
 // ---------------- PART 31: applyOneRule ----------------
-// Faiq do this part.
+ int applyOneRule(int slot){
+     if (ruleUsed[slot] == 1){
+         if (getResource(ruleRes[slot]) < ruleThr[slot]){
+            if (moveWorkers(ruleFrom[slot], ruleTo[slot], ruleN[slot]) == 1) {
+                rulesApplied++;
+                return 1;
+            }
+         }
+     }
+    return 0;
+ }
 
 // ---------------- PART 32: howToPlay ----------------
 // Part 32 - howToPlay (Areeb)
