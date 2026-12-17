@@ -293,7 +293,7 @@ void printBar(int value,int width){
     for (int i=0; i<filled; i++){
         cout << "#" ;
     }
-    for (int i=filled +1; i<width; i++){
+    for (int i=filled; i<width; i++){
         cout << "-" ;
     }
     cout << "]" ;
