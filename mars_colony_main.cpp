@@ -228,18 +228,18 @@ void getRule(int slot)
     cout << "Trigger when resource is below (1-99): ";
     ruleThr[slot] = getValidInt(1, 99);
     cout << "Workers to get FROM job (1 Oxygen, 2 Water, 3 Power, 4 Food, 5 Repair): ";
-    ruleFROM[slot] = getValidInt(1, 5);
+    ruleFrom[slot] = getValidInt(1, 5);
     do 
     {
         cout << "Workers to send TO job (1-5, should be different from FROM job): ";
-        ruleTO[slot] = getValidInt(1, 5);
-        if (ruleTO[slot] == ruleFROM[slot])
+        ruleTo[slot] = getValidInt(1, 5);
+        if (ruleTo[slot] == ruleFrom[slot])
         {
             cout << "I SAID FROM AND TO JOBS SHOULD BE DIFFERENT BRO!";
 
         }
     }
-    while (ruleTO[slot] == ruleFROM[slot]);
+    while (ruleTo[slot] == ruleFrom[slot]);
     cout << "How many workers to move: ";
     ruleN[slot] = getValidInt(1, TOTAL_WORKERS);
     ruleUsed[slot] = 1;
@@ -293,7 +293,7 @@ void printBar(int value,int width){
     for (int i=0; i<filled; i++){
         cout << "#" ;
     }
-    for (int i=filled +1; i<width; i++){
+    for (int i=filled; i<width; i++){
         cout << "-" ;
     }
     cout << "]" ;
@@ -505,7 +505,104 @@ void resetGame()
     }
 }
 // ---------------- PART 19: showFinalReport ----------------
+void showFinalReport(int result) {
+    int weakest, weakestValue, avg, score, rank;
+    int order[5] = {0, OXYGEN, WATER, POWER, FOOD};
 
+    cout << "\n========== FINAL RESULT ==========\n";
+    cout << "Commander : " << playerName << "\n";
+
+    if (result == 1) {
+        cout << "Result : COLONY SURVIVED 30 SOLS\n";
+    }
+    else {
+        cout << "Result : COLONY LOST ON SOL " << lostDay << " (";
+        printName(lostResource);
+        cout << " = 0)\n";
+    }
+
+    cout << "Events survived: " << eventsSurvived
+         << "   Rules applied: " << rulesApplied << "\n";
+
+    for (int i = 1; i < 4; i++) {
+        for (int j = 1; j <= 4 - i; j++) {
+            if (resource[order[j]] > resource[order[j + 1]]) {
+                int temp = order[j];
+                order[j] = order[j + 1];
+                order[j + 1] = temp;
+            }
+        }
+    }
+
+    weakest = order[1];
+    weakestValue = resource[weakest];
+
+    cout << "Weakest resource: ";
+    printName(weakest);
+    cout << " " << weakestValue << "% (Sol ";
+
+    if (result == 1) {
+        cout << TOTAL_DAYS;
+    }
+    else {
+        cout << lostDay;
+    }
+
+    cout << ")\n";
+
+    cout << "Resources weakest to strongest: ";
+
+    for (int i = 1; i <= 4; i++) {
+        printName(order[i]);
+        cout << " " << resource[order[i]] << "% ";
+    }
+
+    cout << "\n";
+
+    avg = (resource[OXYGEN] + resource[WATER] +
+           resource[POWER] + resource[FOOD]) / 4;
+
+    score = calcScore(daysSurvived, avg, eventsSurvived);
+
+    cout << "Score : " << score << "\n";
+
+    rank = getRank(result, score, lostDay);
+
+    cout << "Rank : ";
+
+    switch (rank) {
+        case 1:
+            cout << "COMMANDER";
+            break;
+
+        case 2:
+            cout << "SURVIVOR";
+            break;
+
+        case 3:
+            cout << "CADET";
+            break;
+
+        case 4:
+            cout << "FAILED MISSION";
+            break;
+    }
+
+    cout << "\n";
+    if (result == 1) {
+        printName(weakest);
+        cout << " was your weakest resource.\n";
+    }
+    else {
+        cout << "Put more workers on ";
+        printName(lostResource);
+        cout << "\n";
+    }
+    cout << "Seed: " << seed
+         << " (choose s on Play again to replay the same events)\n";
+
+    cout << "==================================\n";
+}
 
 // ---------------- PART 20: setSeed ----------------
 void setSeed(int reuse)
@@ -519,10 +616,20 @@ void setSeed(int reuse)
 }
 
 // ---------------- PART 21: generateEvent ----------------
-// Faiq do this part.
+void generateEvent(){
+    eventType =0;
+    eventBase =0;
+    eventAmount =0;
+    int roll=rand()%100;
+     if(roll < EVENT_CHANCE) {
+        eventType=rand()%5+1;
+
+     }
+
+}
 
 // ---------------- PART 22: applyEvent ----------------
-void (applyEvent)
+void applyEvent()
 {
     if (eventType == 0)
     {
@@ -686,8 +793,88 @@ void manualMode()
 }
 
 // ---------------- PART 26: autoRunMode ----------------
-// Faiq do this part.
+void autoRunMode(){
+    int ruleCount, confirm,again,reuse,result;
+    cout << "========== AUTO-RUN MODE ==========" <<endl;
+    cout << "Enter teh starting workers (total20)" << endl;
+    getWorkers();
 
+    for (int i= OXYGEN; i<=REPAIR; i++){
+        plan[i]=workers[i];
+    
+    }
+    cout << "How many balance rules (0to3)?" ;
+    ruleCount=getValidInt(0, RULE_SLOTS);
+    for (int i=1; i<=RULE_SLOTS; i++){
+        ruleUsed[i]=0;
+    }
+     for (int i=1; i<=ruleCount; i++){
+        cout <<"Rule " << i << " of " << ruleCount << endl;
+    getRule(i);
+    }
+
+    cout << "Show day by day table? 1=yes, 0=summary only:";
+    showTable = getValidInt(0,1);
+    cout << "Starting workers: ";
+
+    for (int i= OXYGEN; i<= REPAIR; i++ ){
+        cout << plan[i] << " | " ;
+    }
+    cout << endl;
+    for (int i =1; i<= RULE_SLOTS; i++){
+        printRule(i);
+    }
+
+    cout << "Run simulation? (y/n): ";
+    confirm = askYesNo();
+
+    if(confirm ==0){
+        return ;
+    }
+    reuse = 0;
+
+    do{
+        for (int i= OXYGEN; i<=REPAIR; i++){
+            workers[i]= plan[i];
+        }
+
+        resetGame();
+        setSeed(reuse);
+        if (showTable == 1){
+            printReportHeader();
+        }
+        day =1;
+        while (day <= TOTAL_DAYS){
+            simulateSol(1);
+
+            if(showTable ==1){
+                printDayRow();
+            }
+            result = checkEnd();
+
+            if (result !=0){
+                break;
+            }
+            day++;
+        }
+        if (day> TOTAL_DAYS){
+            result=1;
+            daysSurvived = TOTAL_DAYS ;
+
+        }
+        showFinalReport(result);
+
+        again = askPlayAgain();
+        if (again ==2){
+            reuse =1;
+        }
+        else{
+            reuse=0;
+        }
+
+    }while (again!=0);
+
+}
 // ---------------- PART 27: getResource ----------------
 int getResource(int code)
 {
@@ -709,7 +896,11 @@ int getJobWorkers(int job)
 }
 
 // ---------------- PART 29: addJobWorkers ----------------
-// Abu Bakar do this part.
+void addJobWorkers(int job, int amount) {
+    if (job >= OXYGEN && job <= REPAIR) {
+        workers[job] = workers[job] + amount;
+    }
+}
 
 // ---------------- PART 30: moveWorkers ----------------
 int moveWorkers(int fromJob, int toJob, int amount)
@@ -732,7 +923,17 @@ int moveWorkers(int fromJob, int toJob, int amount)
 }
 
 // ---------------- PART 31: applyOneRule ----------------
-// Faiq do this part.
+ int applyOneRule(int slot){
+     if (ruleUsed[slot] == 1){
+         if (getResource(ruleRes[slot]) < ruleThr[slot]){
+            if (moveWorkers(ruleFrom[slot], ruleTo[slot], ruleN[slot]) == 1) {
+                rulesApplied++;
+                return 1;
+            }
+         }
+     }
+    return 0;
+ }
 
 // ---------------- PART 32: howToPlay ----------------
 // Part 32 - howToPlay (Areeb)
@@ -758,11 +959,30 @@ void howToPlay()
     cin.get();
 }
 
-// ---------------- PART 33: calcScore ----------------
-// Eshaal do this part.
-
+// ---------------- PART 33: calcScore ------------
+int calcScore(int days, int avg, int events)
+{
+  return days * 10 + avg + events * 5;
+}
 // ---------------- PART 34: getRank ----------------
-// Abu Bakar do this part.
+int getRank(int result, int score, int lostSol) {
+    if (result == 1) {
+        if (score >= RANK_SCORE) {
+            return 1;
+        }
+        else {
+            return 2;
+        }
+    }
+    else {
+        if (lostSol >= CADET_DAY) {
+            return 3;
+        }
+        else {
+            return 4;
+        }
+    }
+}
 
 // ---------------- PART 35: main (menu loop) ----------------
 int main()
