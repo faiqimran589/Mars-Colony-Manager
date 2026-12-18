@@ -35,7 +35,7 @@ const int OTHER_DAMAGE = 20;
 const int SUPPLY_BONUS = 15;
 const int REPAIR_PERCENT = 10;
 const int REPAIR_MAX = 50;
-const int RANK_SCORE = 350;
+const int RANK_SCORE = 450;
 const int RULE_SLOTS = 3;
 
 // PART 0.3 - JOB AND RESOURCE CODES
@@ -516,7 +516,7 @@ void setSeed(int reuse)
     }
 
     srand(seed);
-}git
+}
 
 // ---------------- PART 21: generateEvent ----------------
 // Faiq do this part.
