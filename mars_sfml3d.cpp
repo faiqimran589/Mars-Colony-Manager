@@ -19,9 +19,10 @@
 #include <SFML/Graphics.hpp>
 #include <SFML/OpenGL.hpp>
 #include <cmath>
+#include <iostream>
 
 #define main console_main      // the console main() gets another name
-#include "main.cpp"            // all constants, arrays and logic functions
+#include "mars_colony_main.cpp"            // all constants, arrays and logic functions
 #undef main
 
 const int WIN_W = 1000, WIN_H = 700;
@@ -186,7 +187,7 @@ void loadPilotFace3D() {
             pilotFaceTex.setSmooth(true);
             hasPilotFace = true;
             isFullBodyTex = true;
-            cout << "Loaded FULL-BODY pilot texture: " << bodyCandidates[i] << endl;
+            std::cout << "Loaded FULL-BODY pilot texture: " << bodyCandidates[i] << endl;
             return;
         }
     }
@@ -199,7 +200,7 @@ void loadPilotFace3D() {
             pilotFaceTex.setSmooth(true);
             hasPilotFace = true;
             isFullBodyTex = false;
-            cout << "Loaded pilot face fallback: " << faceCandidates[i] << endl;
+            std::cout << "Loaded pilot face fallback: " << faceCandidates[i] << endl;
             return;
         }
     }
@@ -214,7 +215,7 @@ void loadPilotStand3D() {
         if (pilotStandTex.loadFromFile(standCandidates[i])) {
             pilotStandTex.setSmooth(true);
             hasPilotStand = true;
-            cout << "Loaded STANDING pilot texture: " << standCandidates[i] << endl;
+            std::cout << "Loaded STANDING pilot texture: " << standCandidates[i] << endl;
             return;
         }
     }
@@ -229,7 +230,7 @@ void loadPilotWalk3D() {
         if (pilotWalkTex.loadFromFile(walkCandidates[i])) {
             pilotWalkTex.setSmooth(true);
             hasPilotWalk = true;
-            cout << "Loaded WALKING pilot texture: " << walkCandidates[i] << endl;
+            std::cout << "Loaded WALKING pilot texture: " << walkCandidates[i] << endl;
             return;
         }
     }
@@ -300,19 +301,19 @@ void loadSquadTextures() {
         if (squad[i].bodyTex.loadFromFile(p)) {
             squad[i].bodyTex.setSmooth(true);
             squad[i].hasBody = true;
-            cout << "Loaded friend " << n << " airborne body texture!" << endl;
+            std::cout << "Loaded friend " << n << " airborne body texture!" << endl;
         }
         sprintf(p, "assets/friend%d_standing.png", n);
         if (squad[i].standTex.loadFromFile(p)) {
             squad[i].standTex.setSmooth(true);
             squad[i].hasStand = true;
-            cout << "Loaded friend " << n << " standing texture!" << endl;
+            std::cout << "Loaded friend " << n << " standing texture!" << endl;
         }
         sprintf(p, "assets/friend%d_walk1.png", n);
         if (squad[i].walkTex.loadFromFile(p)) {
             squad[i].walkTex.setSmooth(true);
             squad[i].hasWalk = true;
-            cout << "Loaded friend " << n << " walking texture!" << endl;
+            std::cout << "Loaded friend " << n << " walking texture!" << endl;
         }
     }
 }
