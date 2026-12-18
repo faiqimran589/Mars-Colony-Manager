@@ -1485,4 +1485,1318 @@ void commTower(float x, float z, float h) {
     cyl(x, 0, z, 0.3f, h + 3, m);
     sphere(x + 0.6f, h - 2, z, 1.2f, C(225, 225, 232), 0.5f, 1, 1, true);        // dish
     sphereU(x, h + 3.2f, z, 0.2f, (sin(gt * 4 + h) > 0) ? C(255, 60, 60) : C(100, 30, 30));
+} 
+void drawPlaza() {
+    disc(0, 0.02f, 0, 16, C(118, 112, 114));
+    disc(0, 0.03f, 0, 15.4f, C(90, 86, 90));
+    disc(0, 0.04f, 0, 9.5f, C(138, 138, 146));
+    disc(0, 0.05f, 0, 9.0f, C(72, 74, 84));
+    box(-2.2f, 0.06f, 0, 0.7f, 0.02f, 5.5f, C(240, 240, 240));       // 'H' marking
+    box(2.2f, 0.06f, 0, 0.7f, 0.02f, 5.5f, C(240, 240, 240));
+    box(0, 0.06f, 0, 4.4f, 0.02f, 0.7f, C(240, 240, 240));
+    lit(false);
+    for (int n = 0; n < 16; n++) {                                   // landing lights
+        float a = 2 * PI_F * n / 16;
+        bool on = sin(gt * 5 - n * 0.7f) > 0;
+        sphere(8.4f * cos(a), 0.25f, 8.4f * sin(a), 0.22f, on ? C(255, 240, 150) : C(120, 100, 40));
+    }
+    lit(true);
+    ring(25.2f, 27.2f, 0.03f, C(78, 64, 64));                        // ring road
+    ring(26.0f, 26.2f, 0.05f, C(225, 225, 225));
+}
+
+
+void drawTerrain() {
+    col(C(170, 85, 55));
+    glBegin(GL_QUADS);
+    glNormal3f(0, 1, 0);
+    glVertex3f(-600, 0, 600); glVertex3f(600, 0, 600); glVertex3f(600, 0, -600); glVertex3f(-600, 0, -600);
+    glEnd();
+    lit(false);
+    for (int n = 0; n < 26; n++) {                                   // colour patches
+        float x = -90 + hsh(n * 3) * 180, z = -70 + hsh(n * 5 + 1) * 150;
+        disc(x, 0.01f, z, 6 + hsh(n) * 12, (n % 2) ? C(160, 78, 50) : C(182, 96, 62));
+    }
+    lit(true);
+    for (int n = 0; n < 16; n++) {                                   // craters
+        float x = -80 + hsh(n * 7 + 2) * 160, z = -60 + hsh(n * 11 + 3) * 140;
+        if (nearBld(x, z, 18) || sqrt(x * x + z * z) < 32) continue;
+        float r = 2 + hsh(n) * 3;
+        disc(x, 0.02f, z, r + 0.5f, C(165, 88, 60));
+        disc(x, 0.03f, z, r, C(92, 40, 26));
+    }
+    for (int n = 0; n < 60; n++) {                                   // rocks
+        float x = -80 + hsh(n * 13 + 4) * 160, z = -62 + hsh(n * 17 + 6) * 140;
+        if (nearBld(x, z, 16) || sqrt(x * x + z * z) < 30) continue;
+        lowPoly(x, z, 0.8f + hsh(n) * 1.0f, 0.7f + hsh(n + 9) * 0.9f, n + 300, C(120, 58, 42));
+    }
+    for (int n = 0; n < 22; n++) {                                   // hills
+        float a = 2 * PI_F * n / 22 + 0.1f, r = 112 + (n % 4) * 10;
+        lowPoly(r * cos(a), r * sin(a), 20 + (n * 5) % 14, 8 + (n * 3) % 10, n + 100, C(165, 78, 55));
+    }
+    for (int n = 0; n < 14; n++) {                                   // far mountains
+        float a = 2 * PI_F * n / 14 + 0.2f, r = 170 + (n % 3) * 25;
+        lowPoly(r * cos(a), r * sin(a), 45 + (n * 7) % 25, 30 + (n * 11) % 30, n + 1, C(120, 58, 52));
+    }
+}
+
+void drawCityStatic() {
+    drawTerrain();
+    drawPlaza();
+    for (int j = OXYGEN; j <= REPAIR; j++) {                         // roads plaza -> doors
+        float dx, dz;
+        doorWorld(j, dx, dz);
+        float len = sqrt(dx * dx + dz * dz);
+        road(dx * 16 / len, dz * 16 / len, dx, dz, 6.0f);
+    }
+    road(0, 16, 0, 72, 7.0f);                                        // south avenue
+    road(-70, 18, 70, 18, 6.0f);                                     // east-west avenue
+    float hx[8] = {-32, 32, -26, 26, -44, 44, -14, 14}, hz[8] = {26, 26, 42, 42, 10, 10, 50, 50};
+    for (int n = 0; n < 8; n++) habitat(hx[n], hz[n], n);
+    domeHab(-60, 8, 5.5f); domeHab(60, 8, 5.5f); domeHab(-62, 30, 6.5f); domeHab(62, 30, 6.5f); domeHab(0, 62, 6.0f);
+    commTower(15, -12, 24);
+    commTower(-15, -12, 18);
+    for (int r = 0; r < 3; r++)                                      // solar field
+        for (int c2 = 0; c2 < 8; c2++) solarPanel(30 + c2 * 4.2f, 34 + r * 4.5f, C(30, 60, 150));
+    for (int n = 0; n < 3; n++) {                                    // storage tanks
+        tank(-52 + n * 7.0f, 34, 2.6f, 7);
+    }
+    tube(-20, 0.5f, 18, -50, 0.5f, 30, 0.4f, C(140, 145, 158));      // pipelines
+    tube(-20, 0.5f, 19.8f, -50, 0.5f, 31.8f, 0.4f, C(140, 145, 158));
+    for (int j = OXYGEN; j <= REPAIR; j++) drawBuildingExt(j);
+
+    // ==================================================================
+    //  MODERN FUTURISTIC MARS CITY SKYLINE (outer perimeter ring)
+    // ==================================================================
+    // 1. Sleek glass-and-titanium skyscrapers around the colony skyline
+    const int NUM_TOWERS = 16;
+    for (int i = 0; i < NUM_TOWERS; i++) {
+        float ang = (2.0f * PI_F * i) / NUM_TOWERS + 0.10f;
+        float rad = 76.0f + (i % 3) * 9.5f;
+        float tx = rad * cos(ang);
+        float tz = rad * sin(ang) - 6.0f;
+        // Keep the camera's immediate south avenue clear
+        if (tz > 48.0f && fabs(tx) < 22.0f) continue;
+
+        float tw = 8.0f + (i % 3) * 2.4f;
+        float td = 8.0f + ((i + 1) % 3) * 2.0f;
+        float th = 22.0f + (i % 4) * 9.5f;
+        float yaw = atan2(-tx, -tz) * 180.0f / PI_F;
+
+        glPushMatrix();
+        glTranslatef(tx, 0, tz);
+        glRotatef(yaw, 0, 1, 0);
+
+        // Main titanium tower body
+        sf::Color bodyCol = (i % 2 == 0) ? C(168, 178, 195) : C(132, 144, 162);
+        sf::Color glassCol = (i % 3 == 0) ? C(95, 220, 245) : ((i % 3 == 1) ? C(255, 212, 120) : C(130, 195, 255));
+        box(0, 0, 0, tw, th, td, bodyCol);
+        // Glowing vertical glass curtain strips on front/sides
+        boxU(-tw * 0.25f, 2.0f, td * 0.505f, tw * 0.18f, th - 4.0f, 0.08f, glassCol);
+        boxU( tw * 0.25f, 2.0f, td * 0.505f, tw * 0.18f, th - 4.0f, 0.08f, glassCol);
+        // Glowing horizontal floor bands
+        for (float fy = 5.0f; fy < th - 3.0f; fy += 5.5f) {
+            boxU(0, fy, td * 0.51f, tw * 0.92f, 0.45f, 0.08f, ca(glassCol, 215));
+        }
+        // Tiered modern setback penthouse
+        float ph = 6.5f + (i % 2) * 3.5f;
+        box(0, th, 0, tw * 0.68f, ph, td * 0.68f, C(195, 204, 218));
+        boxU(0, th + ph - 0.6f, 0, tw * 0.72f, 0.45f, td * 0.72f, glassCol);
+        // Rooftop spire + blinking aviation beacon
+        cyl(0, th + ph, 0, 0.22f, 6.0f + (i % 3) * 2.0f, C(180, 185, 198));
+        sphereU(0, th + ph + 6.2f + (i % 3) * 2.0f, 0, 0.42f,
+                (sin(gt * 3.5f + i) > 0) ? C(255, 65, 65) : C(110, 25, 25));
+
+        glPopMatrix();
+    }
+
+    // 2. Elevated Monorail Skyway Ring + Support Pillars
+    const float RAIL_R = 66.0f;
+    const float RAIL_Y = 7.4f;
+    const int RAIL_SEGS = 48;
+    for (int i = 0; i < RAIL_SEGS; i++) {
+        float a0 = 2.0f * PI_F * i / RAIL_SEGS;
+        float a1 = 2.0f * PI_F * (i + 1) / RAIL_SEGS;
+        float x0 = RAIL_R * cos(a0), z0 = RAIL_R * sin(a0) - 4.0f;
+        float x1 = RAIL_R * cos(a1), z1 = RAIL_R * sin(a1) - 4.0f;
+        tube(x0, RAIL_Y, z0, x1, RAIL_Y, z1, 0.55f, C(185, 192, 206));
+        tube(x0, RAIL_Y - 0.55f, z0, x1, RAIL_Y - 0.55f, z1, 0.20f, C(80, 215, 245));
+        if (i % 4 == 0) {
+            cyl(x0, 0, z0, 0.72f, RAIL_Y, C(132, 138, 152));
+            box(x0, RAIL_Y - 0.7f, z0, 2.0f, 0.45f, 2.0f, C(105, 112, 126));
+        }
+    }
+
+    // 3. Animated Sleek Mars Maglev Train gliding smoothly along the elevated monorail!
+    float trainAng = gt * 0.24f;
+    for (int c = 0; c < 4; c++) {
+        float ca_ang = trainAng - c * 0.085f;
+        float trX = RAIL_R * cos(ca_ang);
+        float trZ = RAIL_R * sin(ca_ang) - 4.0f;
+        float trYaw = atan2(-sin(ca_ang), cos(ca_ang)) * 180.0f / PI_F;
+        glPushMatrix();
+        glTranslatef(trX, RAIL_Y + 0.65f, trZ);
+        glRotatef(trYaw, 0, 1, 0);
+        box(0, 0, 0, 1.55f, 1.35f, 4.6f, C(238, 242, 248));
+        boxU(0, 0.65f, 0, 1.60f, 0.42f, 3.8f, C(85, 225, 255));
+        if (c == 0) sphereU(0, 0.55f, 2.35f, 0.35f, C(255, 245, 190)); // headlight
+        glPopMatrix();
+    }
+
+    // 4. Futuristic Bio-Dome Parks near east & west flanks
+    float bioX[2] = { -74.0f, 74.0f };
+    float bioZ[2] = { -38.0f, -38.0f };
+    for (int b = 0; b < 2; b++) {
+        cyl(bioX[b], 0, bioZ[b], 11.5f, 1.2f, C(120, 128, 142));
+        for (int t = 0; t < 6; t++) {
+            float ta = 2.0f * PI_F * t / 6.0f;
+            float gx = bioX[b] + 4.5f * cos(ta), gz = bioZ[b] + 4.5f * sin(ta);
+            cyl(gx, 1.2f, gz, 0.25f, 2.8f, C(95, 65, 42));
+            sphere(gx, 4.4f, gz, 1.85f, C(70, 195, 95));
+        }
+        lit(false);
+        dmask(false);
+        sphere(bioX[b], 1.2f, bioZ[b], 11.0f, sf::Color(115, 225, 235, 68), 1.0f, 0.78f, 1.0f, true);
+        dmask(true);
+        lit(true);
+    }
+
+    // 5. Modern Glowing City Avenue Pylons framing the south entrance
+    for (int s = -1; s <= 1; s += 2) {
+        box(s * 6.5f, 0, 56.0f, 1.1f, 8.5f, 1.1f, C(165, 174, 190));
+        boxU(s * 6.5f, 1.8f, 55.4f, 0.5f, 6.2f, 0.12f, C(85, 225, 255));
+        sphereU(s * 6.5f, 8.8f, 56.0f, 0.42f, C(255, 215, 95));
+    }
+}
+
+// ======================================================================
+//  INTERIORS
+// ======================================================================
+float stX(int k) { return -10.0f + (k % 5) * 5.0f; }
+float stZ(int k) { return -3.5f + (k / 5) * 3.4f; }
+
+void interiorShell(sf::Color wallC, sf::Color accent, sf::Color lightC, sf::Color floorC) {
+    sf::Color ln = C((int)(floorC.r * 0.6f), (int)(floorC.g * 0.6f), (int)(floorC.b * 0.6f));
+    box(0, -0.3f, 0, 31, 0.3f, 25, floorC);
+    for (int i = -5; i <= 5; i++) box(i * 3.0f, 0.0f, 0, 0.06f, 0.02f, 24, ln);
+    for (int k = -4; k <= 4; k++) box(0, 0.0f, k * 3.0f, 30, 0.02f, 0.06f, ln);
+    box(0, 0.0f, 0, 3.0f, 0.02f, 24, C(48, 50, 58));                 // centre lane
+    for (int n = -3; n <= 3; n++) box(0, 0.025f, n * 3.2f, 0.3f, 0.02f, 1.6f, C(235, 190, 40));
+    box(0, 0, -12.5f, 31, 9, 0.5f, wallC);                           // walls
+    box(-15.5f, 0, 0, 0.5f, 9, 25, wallC);
+    box(15.5f, 0, 0, 0.5f, 9, 25, wallC);
+    sf::Color pil = C((int)(wallC.r * 0.65f), (int)(wallC.g * 0.65f), (int)(wallC.b * 0.65f));
+    for (int i = -3; i <= 3; i++) box(i * 5.0f, 0, -12.15f, 0.7f, 9, 0.4f, pil);
+    for (int i = -2; i <= 2; i++) {
+        box(-15.15f, 0, i * 5.0f, 0.4f, 9, 0.7f, pil);
+        box(15.15f, 0, i * 5.0f, 0.4f, 9, 0.7f, pil);
+    }
+    boxU(0, 1.2f, -12.2f, 30, 0.2f, 0.1f, accent);
+    boxU(-15.2f, 1.2f, 0, 0.1f, 0.2f, 24, accent);
+    boxU(15.2f, 1.2f, 0, 0.1f, 0.2f, 24, accent);
+    for (int i = 0; i < 5; i++) {                                    // ceiling beams + neon bars
+        float z = -9.0f + i * 4.5f;
+        box(0, 8.4f, z, 31, 0.4f, 0.5f, C(50, 52, 60));
+        boxU(-7.5f, 8.15f, z, 8, 0.12f, 0.25f, lightC);
+        boxU(7.5f, 8.15f, z, 8, 0.12f, 0.25f, lightC);
+    }
+    box(-9.5f, 0, 12.5f, 11, 1.0f, 0.5f, wallC);                     // front low walls
+    box(9.5f, 0, 12.5f, 11, 1.0f, 0.5f, wallC);
+    box(-2.7f, 0, 12.5f, 0.5f, 5.5f, 0.6f, C(60, 62, 70));           // door portal
+    box(2.7f, 0, 12.5f, 0.5f, 5.5f, 0.6f, C(60, 62, 70));
+    box(0, 5.2f, 12.5f, 5.9f, 0.6f, 0.6f, C(60, 62, 70));
+    lit(false);
+    dmask(false);
+    disc(0, 0.05f, 11.0f, 1.8f, sf::Color(70, 255, 120, (int)(90 + 50 * sin(gt * 4))));   // exit marker
+    dmask(true);
+    lit(true);
+}
+
+void interiorOxygen() {
+    sf::Color body = C(205, 210, 216), band = C(130, 140, 155), pc = C(125, 130, 142);
+    for (int i = 0; i < 3; i++) {
+        float x = -9.0f + i * 9.0f;
+        cyl(x, 0, -8.2f, 2.6f, 7, body);
+        sphere(x, 7, -8.2f, 2.6f, body, 1, 0.45f, 1, true);
+        for (float y = 1.2f; y < 7; y += 2.0f) cyl(x, y, -8.2f, 2.65f, 0.25f, band);
+        boxU(x, 2.6f, -5.57f, 0.9f, 0.5f, 0.05f, C(60, 230, 100));
+        box(x + 2.3f, 0, -8.2f, 0.12f, 7, 0.5f, C(70, 72, 82));
+    }
+    tube(-9, 5.6f, -8.2f, 9, 5.6f, -8.2f, 0.35f, pc);
+    for (int i = 0; i < 2; i++) tube(-4.5f + i * 9.0f, 0, -6.9f, -4.5f + i * 9.0f, 5.6f, -6.9f, 0.3f, pc);
+    tube(-14.8f, 5.0f, -11, -14.8f, 5.0f, 11, 0.3f, pc);
+    tube(14.8f, 5.0f, -11, 14.8f, 5.0f, 11, 0.3f, pc);
+    tube(-14.8f, 3.2f, -11, -14.8f, 3.2f, 11, 0.22f, C(110, 150, 120));
+    tube(14.8f, 3.2f, -11, 14.8f, 3.2f, 11, 0.22f, C(110, 150, 120));
+    for (int n = 0; n < 4; n++) {                                    // wall consoles with green screens
+        float z = -7.0f + n * 4.5f;
+        float p = 0.6f + 0.4f * sin(gt * 3 + n);
+        box(-14.2f, 0, z, 1.2f, 1.1f, 2.0f, C(60, 66, 80));
+        boxU(-13.58f, 1.1f, z, 0.06f, 0.6f, 1.6f, C(60, (int)(220 * p), 90));
+        box(14.2f, 0, z, 1.2f, 1.1f, 2.0f, C(60, 66, 80));
+        boxU(13.58f, 1.1f, z, 0.06f, 0.6f, 1.6f, C(60, (int)(220 * p), 90));
+    }
+}
+
+void interiorWater() {
+    sf::Color tk = C(165, 180, 195), mc = C(120, 140, 165);
+    for (int i = 0; i < 4; i++) {
+        float x = -10.5f + i * 7.0f;
+        cyl(x, 0, -8.5f, 2.0f, 6.5f, tk);
+        sphere(x, 6.5f, -8.5f, 2.0f, tk, 1, 0.5f, 1, true);
+        for (float y = 1.0f; y < 6.5f; y += 2.2f) cyl(x, y, -8.5f, 2.05f, 0.22f, C(120, 135, 155));
+        float lvl = 3.0f + 1.4f * sin(gt * 0.8f + i);
+        boxU(x, 0.8f, -6.47f, 0.6f, 4.6f, 0.05f, C(30, 50, 90));
+        boxU(x, 0.8f, -6.45f, 0.6f, lvl, 0.05f, C(70, 160, 255));
+        tube(x, 0, -6.1f, x, 1.0f, -6.1f, 0.3f, mc);
+    }
+    tube(-10.5f, 1.0f, -6.1f, 10.5f, 1.0f, -6.1f, 0.4f, mc);
+    tube(-10.5f, 7.6f, -8.5f, 10.5f, 7.6f, -8.5f, 0.3f, mc);
+    for (int s = -1; s <= 1; s += 2) {                               // filter columns
+        cyl(s * 13.2f, 0, -2.0f, 1.0f, 5.0f, C(140, 155, 175));
+        cylU(s * 13.2f, 1.0f, -2.0f, 1.02f, 0.3f, C(80, 170, 255));
+        cylU(s * 13.2f, 3.0f, -2.0f, 1.02f, 0.3f, C(80, 170, 255));
+        cyl(s * 13.2f, 0, 3.5f, 1.0f, 5.0f, C(140, 155, 175));
+        cylU(s * 13.2f, 2.0f, 3.5f, 1.02f, 0.3f, C(80, 170, 255));
+    }
+    boxU(0, 0.01f, -5.0f, 24, 0.02f, 0.9f, sf::Color(60, 130, 220, 200));   // water channel
+    tube(-14.8f, 4.5f, -11, -14.8f, 4.5f, 11, 0.25f, mc);
+    tube(14.8f, 4.5f, -11, 14.8f, 4.5f, 11, 0.25f, mc);
+}
+
+void interiorPower() {
+    float pulse = 0.5f + 0.5f * sin(gt * 3);
+    cyl(0, 0, -8.2f, 2.8f, 0.8f, C(60, 64, 78));
+    cylU(0, 0.8f, -8.2f, 1.7f, 6.0f, sf::Color(70, (int)(150 + 80 * pulse), 255, 220));
+    for (float y = 1.0f; y < 6.0f; y += 2.2f) cyl(0, y, -8.2f, 2.2f, 0.35f, C(90, 96, 112));
+    cyl(0, 6.8f, -8.2f, 2.3f, 0.4f, C(70, 74, 90));
+    for (int n = 0; n < 6; n++)                                      // energy arcs
+        if (sin(gt * 7 + n * 2.1f) > 0.6f) boxU(sin(n * 1.7f) * 1.8f, 1.0f + n * 0.8f, -6.4f, 0.06f, 0.9f, 0.06f, C(200, 240, 255));
+    for (int n = 0; n < 9; n++) {                                    // battery racks along walls
+        float z = -9.5f + n * 2.4f;
+        for (int s = -1; s <= 1; s += 2) {
+            float x = s * 14.0f;
+            box(x, 0, z, 1.8f, 3.2f, 2.0f, C(52, 57, 68));
+            for (int m = 0; m < 4; m++)
+                boxU(x - s * 0.93f, 0.5f + m * 0.7f, z, 0.04f, 0.15f, 1.4f,
+                     (sin(gt * 3 + n + m) > 0) ? C(80, 255, 120) : C(30, 90, 45));
+        }
+    }
+    for (int s = -1; s <= 1; s += 2) {                               // cable trays
+        tube(0, 0.15f, -5.5f, s * 12.5f, 0.15f, -5.5f, 0.12f, C(25, 25, 30));
+        tube(0, 0.15f, -5.0f, s * 12.5f, 0.15f, -5.0f, 0.12f, C(200, 60, 40));
+    }
+}
+
+void interiorFood() {
+    sf::Color metal = C(90, 95, 105);
+    cyl(0, 0, -7.0f, 0.25f, 8.0f, metal);                            // central grow tower
+    float rr[4] = {2.7f, 2.3f, 1.9f, 1.5f};
+    for (int n = 0; n < 4; n++) {
+        float y = 1.2f + n * 1.6f;
+        cyl(0, y, -7.0f, rr[n], 0.25f, C(215, 215, 222));
+        for (int m = 0; m < 10; m++) {
+            float a = 2 * PI_F * m / 10 + n;
+            float h = 0.4f + 0.2f * sin(gt * 1.5f + m + n);
+            sphere(rr[n] * 0.85f * cos(a), y + 0.25f + h * 0.5f, -7.0f + rr[n] * 0.85f * sin(a), 0.3f, C(70, 190, 80), 1, 1.2f, 1);
+        }
+    }
+    for (int s = -1; s <= 1; s += 2)                                 // green walls
+        for (float z = -11.0f; z <= 11.0f; z += 1.4f)
+            for (float y = 1.0f; y < 7.5f; y += 1.3f) {
+                int h = (int)(z * 7 + y * 3 + s * 5);
+                box(s * 14.9f, y, z, 0.4f, 1.1f, 1.2f, C(40 + (int)(40 * hsh(h)), 120 + (int)(80 * hsh(h + 1)), 40 + (int)(30 * hsh(h + 2))));
+            }
+    for (int n = 0; n < 18; n++) {                                   // hanging vines
+        float x = -13.0f + (n * 37) % 27, z = -10.0f + (n * 53) % 20, len = 2.0f + (n % 4);
+        cyl(x, 8.4f - len, z, 0.04f, len, C(60, 150, 60));
+        sphere(x, 8.4f - len, z, 0.14f, C(90, 200, 90));
+    }
+    for (int i = 0; i < 5; i++) boxU(0, 8.0f, -9.0f + i * 4.5f, 26, 0.06f, 0.35f, C(255, 110, 225));   // grow lights
+}
+
+void interiorRepair() {
+    box(0, 0, -8.0f, 7, 0.7f, 4.5f, C(70, 72, 84));                  // lift platform
+    drawRover(0, 0.7f, -8.0f, 0, 1.7f);
+    glPushMatrix();                                                  // robot arm
+    glTranslatef(-11.0f, 0, -8.5f);
+    cyl(0, 0, 0, 1.0f, 0.8f, C(60, 62, 74));
+    glTranslatef(0, 0.8f, 0);
+    glRotatef(sin(gt * 0.8f) * 35, 0, 1, 0);
+    box(0, 0, 0, 0.8f, 2.8f, 0.8f, C(240, 140, 40));
+    glTranslatef(0, 2.8f, 0);
+    glRotatef(35 + sin(gt * 1.3f) * 25, 1, 0, 0);
+    box(0, 0, 0, 0.6f, 2.6f, 0.6f, C(240, 140, 40));
+    glTranslatef(0, 2.6f, 0);
+    box(0, 0, 0, 0.9f, 0.3f, 0.5f, C(70, 70, 80));
+    glPopMatrix();
+    for (int n = 0; n < 3; n++) {                                    // red tool chests
+        box(11.5f + (n % 2) * 0.5f, n * 1.5f, -9.0f, 2.8f, 1.4f, 1.4f, C(190, 50, 40));
+        box(11.5f + (n % 2) * 0.5f, n * 1.5f + 1.4f, -9.0f, 2.9f, 0.1f, 1.5f, C(130, 30, 25));
+    }
+    for (int n = 0; n < 14; n++)                                     // pegboard tools on the back wall
+        box(-14.0f + n * 2.0f, 4.0f + (n % 3) * 0.9f, -12.1f, 0.5f, 0.12f + 0.4f * hsh(n), 0.1f,
+            (n % 2) ? C(200, 200, 210) : C(220, 80, 60));
+    box(-14.6f, 0, 2.0f, 1.6f, 1.6f, 2.4f, C(120, 124, 136));       // engine block
+    cyl(-14.5f, 1.6f, 2.0f, 0.4f, 0.8f, C(150, 150, 162));
+    for (int n = 0; n < 3; n++) cyl(14.0f, 0, 1.0f + n * 1.0f, 0.45f, 1.1f, C(70, 90, 140));   // barrels
+    if (sin(gt * 20) > 0.3f) {                                       // welding sparks
+        lit(false);
+        for (int n = 0; n < 5; n++) sphere(-14.0f + n * 0.1f, 1.8f + fabs(sin(gt * 40 + n)) * 0.5f, 2.0f, 0.06f, C(255, 230, 120));
+        lit(true);
+    }
+}
+
+void drawStationProp(int j, int k) {
+    float x = stX(k), z = stZ(k) + 1.4f;
+    if (j == OXYGEN) {
+        float p = 0.6f + 0.4f * sin(gt * 3 + k);
+        box(x, 0, z, 1.5f, 1.0f, 0.7f, C(70, 76, 92));
+        box(x, 1.0f, z - 0.25f, 0.1f, 0.2f, 0.1f, C(50, 50, 60));
+        boxU(x, 1.15f, z - 0.2f, 1.3f, 0.6f, 0.06f, C(60, (int)(200 * p), 90));
+    } else if (j == WATER) {
+        cyl(x, 0, z, 0.55f, 0.9f, C(70, 110, 170));
+        tube(x, 0.9f, z, x, 2.4f, z, 0.12f, C(140, 150, 170));
+        glPushMatrix();
+        glTranslatef(x, 1.6f, z);
+        glRotatef(gt * 90 + k * 30, 0, 1, 0);
+        box(0, 0, 0, 0.9f, 0.08f, 0.12f, C(210, 50, 50));
+        box(0, 0, 0, 0.12f, 0.08f, 0.9f, C(210, 50, 50));
+        glPopMatrix();
+    } else if (j == POWER) {
+        box(x, 0, z, 1.3f, 1.7f, 0.6f, C(58, 62, 74));
+        for (int n = 0; n < 3; n++)
+            boxU(x - 0.4f + n * 0.4f, 1.2f, z + 0.31f, 0.18f, 0.12f, 0.04f,
+                 (sin(gt * 4 + k + n * 2) > 0) ? C(255, 220, 60) : C(110, 90, 30));
+        boxU(x, 0.4f, z + 0.31f, 0.9f, 0.5f, 0.04f, C(50, 140, 255));
+    } else if (j == FOOD) {
+        box(x, 0, z, 2.3f, 0.5f, 0.9f, C(120, 122, 132));
+        box(x, 0.5f, z, 2.1f, 0.08f, 0.7f, C(80, 50, 32));
+        for (int n = 0; n < 3; n++) {
+            float px = x - 0.7f + n * 0.7f;
+            float h = 0.35f + 0.3f * (0.5f + 0.5f * sin(gt * 1.5f + k + n));
+            cyl(px, 0.58f, z, 0.04f, h, C(60, 170, 60));
+            sphere(px, 0.58f + h, z, 0.16f, C(110, 220, 100));
+        }
+    } else {
+        box(x, 0.85f, z, 2.2f, 0.12f, 0.9f, C(150, 110, 62));
+        for (int a = -1; a <= 1; a += 2)
+            for (int b = -1; b <= 1; b += 2) box(x + a * 1.0f, 0, z + b * 0.35f, 0.1f, 0.85f, 0.1f, C(100, 100, 112));
+        box(x + 0.7f, 0.97f, z, 0.3f, 0.25f, 0.3f, C(80, 80, 92));
+        box(x - 0.5f, 0.97f, z, 0.5f, 0.06f, 0.12f, C(200, 60, 50));
+    }
+}
+
+void drawInterior(int j) {
+    sf::Color wall, acc, lgt, flr;
+    if (j == OXYGEN)      { wall = C(150, 158, 168); acc = C(60, 220, 100);  lgt = C(200, 235, 255); flr = C(90, 95, 100); }
+    else if (j == WATER)  { wall = C(135, 150, 168); acc = C(70, 150, 255);  lgt = C(190, 225, 255); flr = C(85, 92, 105); }
+    else if (j == POWER)  { wall = C(95, 100, 118);  acc = C(255, 210, 60);  lgt = C(255, 240, 170); flr = C(60, 64, 78); }
+    else if (j == FOOD)   { wall = C(150, 160, 150); acc = C(120, 230, 120); lgt = C(255, 120, 225); flr = C(55, 70, 80); }
+    else                  { wall = C(80, 86, 100);   acc = C(255, 150, 40);  lgt = C(70, 200, 255);  flr = C(70, 72, 82); }
+    interiorShell(wall, acc, lgt, flr);
+    if (j == OXYGEN) interiorOxygen();
+    else if (j == WATER) interiorWater();
+    else if (j == POWER) interiorPower();
+    else if (j == FOOD) interiorFood();
+    else interiorRepair();
+    for (int k = 0; k < TOTAL_WORKERS; k++) drawStationProp(j, k);
+}
+
+// ======================================================================
+//  Events (3D, drawn over the city)
+// ======================================================================
+string eventString();
+
+void drawEvent3D() {
+    if (eventAnim <= 0 || evType == 0) return;
+    float p = EVENT_TIME - eventAnim;
+    float f = fmin(1.0f, fmin(p, eventAnim) / 0.5f);
+    lit(false);
+    dmask(false);
+
+    if (evType == 1) {                                       // DUST STORM (around the camera)
+        for (int n = 0; n < 9; n++)
+            sphere(camTX - 35 + fmod(n * 9.0f + gt * 22, 70.0f), 2.0f + (n * 61) % 6, camTZ - 20 + (n * 5) % 40,
+                   3.0f + (n % 3) * 1.2f, sf::Color(200, 130, 90, (int)(50 * f)), 1.4f, 0.7f, 1.0f);
+        for (int n = 0; n < 100; n++)
+            box(camTX - 32 + fmod(n * 7.3f + gt * 38, 64.0f), 0.4f + fmod(n * 1.7f, 10.0f),
+                camTZ - 28 + fmod(n * 3.1f, 56.0f), 1.3f, 0.05f, 0.05f, sf::Color(235, 170, 120, (int)(170 * f)));
+    }
+    if (evType == 2) {                                       // EQUIPMENT FAILURE (oxygen plant)
+        bldBegin(OXYGEN);
+        float pulse = 0.5f + 0.5f * sin(gt * 10);
+        disc(0, 0.12f, 0, 14.0f, sf::Color(255, 40, 40, (int)(80 * pulse * f)));
+        for (int n = 0; n < 7; n++) {                        // smoke from the stack
+            float t = fmod(gt * 0.5f + n * 0.15f, 1.0f);
+            sphere(7 + sin(gt * 2 + n) * 0.6f, 13 + t * 7, -3, 0.6f + t * 1.4f, sf::Color(70, 70, 75, (int)(160 * (1 - t) * f)));
+        }
+        for (int n = 0; n < 8; n++) {                        // sparks
+            float t = fmod(gt * 2.2f + n * 0.125f, 1.0f);
+            sphere(7 + sin(n * 5.1f) * 1.6f * t, 12.5f + t * 1.2f - t * t * 2.5f, -3 + cos(n * 3.3f) * 1.0f * t,
+                   0.1f, sf::Color(255, 190, 60, (int)(255 * (1 - t) * f)));
+        }
+        bldEnd();
+    }
+    if (evType == 3) {                                       // WATER LEAK (water plant)
+        bldBegin(WATER);
+        disc(-12.5f, 0.1f, 4.0f, 0.5f + 7.0f * (p / EVENT_TIME), sf::Color(70, 120, 200, (int)(150 * f)));
+        for (int n = 0; n < 14; n++) {
+            float t = fmod(gt * 1.2f + n * 0.07f, 1.0f);
+            float dir = (n % 2) ? 1.0f : -1.0f;
+            sphere(-12.5f + dir * (0.8f + (n % 5) * 0.4f) * t * 2.2f, 8.6f - 8.6f * t * t, 1.0f + t * (n % 3) * 1.4f,
+                   0.13f, sf::Color(120, 175, 255, (int)(230 * f)));
+        }
+        bldEnd();
+    }
+    if (evType == 4) {                                       // CROP DISEASE (greenhouse)
+        bldBegin(FOOD);
+        disc(0, 1.3f, 0, 8.5f, sf::Color(130, 100, 20, (int)(100 * f)));
+        for (int n = 0; n < 22; n++)
+            sphere(-7.0f + fmod(n * 0.71f, 14.0f), 4.0f - fmod(gt * 0.6f + n * 0.11f, 1.0f) * 3.4f,
+                   -4.0f + fmod(n * 0.53f, 8.0f), 0.12f, sf::Color(170, 180, 40, (int)(210 * f)));
+        bldEnd();
+    }
+    if (evType == 5) {                                       // SUPPLY SHIP lands on the plaza
+        float s = fmin(1.0f, p / 1.6f);
+        float h = 24.0f * (1 - s) * (1 - s);
+        lit(true);
+        dmask(true);
+        glPushMatrix();
+        glTranslatef(0, h, 0);
+        glScalef(2.2f, 2.2f, 2.2f);
+        for (int a = -1; a <= 1; a += 2)
+            for (int b = -1; b <= 1; b += 2) box(a * 1.1f, 0, b * 1.1f, 0.16f, 0.9f, 0.16f, C(110, 110, 125));
+        sphere(0, 1.5f, 0, 1.9f, C(195, 195, 210), 1.0f, 0.65f, 1.0f);
+        cyl(0, 1.42f, 0, 1.93f, 0.12f, (sin(gt * 8) > 0) ? C(240, 200, 60) : C(150, 120, 30));
+        sphere(0, 2.2f, 0.9f, 0.6f, sf::Color(120, 200, 240, 220));
+        if (s < 1.0f) {
+            lit(false);
+            float fl = 2.2f * (0.7f + 0.3f * sin(gt * 30));
+            glPushMatrix();
+            glTranslatef(0, 0.9f, 0);
+            glRotatef(180, 1, 0, 0);
+            cone(0, 0, 0, 0.55f, fl, sf::Color(255, 150, 40, 230));
+            cone(0, 0, 0, 0.3f, fl * 0.6f, sf::Color(255, 240, 120));
+            glPopMatrix();
+        }
+        glPopMatrix();
+        lit(false);
+        dmask(false);
+        if (s >= 1.0f && p < 2.4f) {                         // landing dust
+            float t = (p - 1.6f) / 0.8f;
+            for (int n = 0; n < 8; n++) {
+                float a = 2 * PI_F * n / 8;
+                sphere(cos(a) * (2.0f + t * 6.0f), 0.5f, sin(a) * (2.0f + t * 6.0f), 1.0f + t * 1.4f,
+                       sf::Color(200, 140, 100, (int)(120 * (1 - t))), 1.0f, 0.5f, 1.0f);
+            }
+        }
+        if (p > 1.8f) {                                      // crates
+            lit(true);
+            dmask(true);
+            for (int n = 0; n < 4; n++) {
+                box(5.5f + n * 1.6f, 0, 2.5f, 1.4f, 1.2f, 1.4f, C(165, 120, 60));
+                box(5.5f + n * 1.6f, 0.6f, 2.5f, 1.45f, 0.12f, 1.45f, C(120, 85, 40));
+            }
+        }
+    }
+    dmask(true);
+    lit(true);
+}
+
+// ======================================================================
+//  Camera + 3D frame
+// ======================================================================
+void lookAt(float ex, float ey, float ez, float tx, float ty, float tz) {
+    float fx = tx - ex, fy = ty - ey, fz = tz - ez;
+    float fl = sqrt(fx * fx + fy * fy + fz * fz);
+    fx /= fl; fy /= fl; fz /= fl;
+    float sx = -fz, sy = 0, sz = fx;                                   // f x up(0,1,0)
+    float sl = sqrt(sx * sx + sy * sy + sz * sz);
+    sx /= sl; sy /= sl; sz /= sl;
+    float ux = sy * fz - sz * fy, uy = sz * fx - sx * fz, uz = sx * fy - sy * fx;   // s x f
+    float m[16] = { sx, ux, -fx, 0,
+                    sy, uy, -fy, 0,
+                    sz, uz, -fz, 0,
+                    0, 0, 0, 1 };
+    glMultMatrixf(m);
+    glTranslatef(-ex, -ey, -ez);
+}
+
+bool project(float x, float y, float z, float& sx, float& sy) {
+    float v[4] = { x, y, z, 1 }, e[4], c[4];
+    for (int r = 0; r < 4; r++)
+        e[r] = mvm[r] * v[0] + mvm[4 + r] * v[1] + mvm[8 + r] * v[2] + mvm[12 + r] * v[3];
+    for (int r = 0; r < 4; r++)
+        c[r] = prm[r] * e[0] + prm[4 + r] * e[1] + prm[8 + r] * e[2] + prm[12 + r] * e[3];
+    if (c[3] <= 0.01f) return false;
+    float nx = c[0] / c[3], ny = c[1] / c[3];
+    sx = (nx * 0.5f + 0.5f) * WIN_W;
+    sy = (1 - (ny * 0.5f + 0.5f)) * WIN_H;
+    return true;
+}
+
+void setupFrame(float yaw, float pitch, float dist, float tx, float ty, float tz, bool interior) {
+    glViewport(0, 0, WIN_W, WIN_H);
+    dmask(true);
+    glClear(GL_DEPTH_BUFFER_BIT);
+    glEnable(GL_DEPTH_TEST);
+    glDepthFunc(GL_LEQUAL);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDisable(GL_TEXTURE_2D);
+    glDisable(GL_CULL_FACE);
+    glShadeModel(GL_SMOOTH);
+    glEnable(GL_NORMALIZE);
+    glEnable(GL_COLOR_MATERIAL);
+    glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
+    glEnable(GL_LIGHTING);
+    glEnable(GL_LIGHT0);
+
+    float amb[4], dif[4], fogC[4];
+    if (interior) {
+        amb[0] = 0.55f; amb[1] = 0.57f; amb[2] = 0.63f; amb[3] = 1;
+        dif[0] = 0.70f; dif[1] = 0.72f; dif[2] = 0.80f; dif[3] = 1;
+        fogC[0] = 0.04f; fogC[1] = 0.05f; fogC[2] = 0.07f; fogC[3] = 1;
+    } else {
+        amb[0] = 0.40f; amb[1] = 0.32f; amb[2] = 0.31f; amb[3] = 1;
+        dif[0] = 0.95f; dif[1] = 0.82f; dif[2] = 0.72f; dif[3] = 1;
+        fogC[0] = 0.84f; fogC[1] = 0.47f; fogC[2] = 0.33f; fogC[3] = 1;
+    }
+    glLightfv(GL_LIGHT0, GL_AMBIENT, amb);
+    glLightfv(GL_LIGHT0, GL_DIFFUSE, dif);
+    glLightModelfv(GL_LIGHT_MODEL_AMBIENT, amb);
+
+    glEnable(GL_FOG);
+    glFogi(GL_FOG_MODE, GL_EXP2);
+    glFogfv(GL_FOG_COLOR, fogC);
+    glFogf(GL_FOG_DENSITY, interior ? 0.003f : (0.0045f + 0.030f * stormFade()));
+
+    float aspect = (float)WIN_W / WIN_H;
+    float nearP = 1.0f, farP = 700.0f;
+    float hgt = nearP * tan(22.5f * PI_F / 180.0f), shift = 0.13f;
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    glFrustum(-hgt * aspect, hgt * aspect, -hgt * (1 + shift), hgt * (1 - shift), nearP, farP);
+
+    float shake = stormFade() * sin(gt * 45) * 0.1f;
+    float ex = tx + dist * cos(pitch) * sin(yaw) + shake;
+    float ey = ty + dist * sin(pitch) + shake;
+    float ez = tz + dist * cos(pitch) * cos(yaw);
+    if (!interior && screen == GAME && heliCamBlend > 0.001f) {
+        ex = pg3dLerp(ex, heliCamEX, heliCamBlend);
+        ey = pg3dLerp(ey, heliCamEY, heliCamBlend);
+        ez = pg3dLerp(ez, heliCamEZ, heliCamBlend);
+        tx = pg3dLerp(tx, heliCamTX, heliCamBlend);
+        ty = pg3dLerp(ty, heliCamTY, heliCamBlend);
+        tz = pg3dLerp(tz, heliCamTZ, heliCamBlend);
+    }
+    glMatrixMode(GL_MODELVIEW);
+    glLoadIdentity();
+    lastCamEX = ex; lastCamEY = ey; lastCamEZ = ez;
+    lastCamTX = tx; lastCamTY = ty; lastCamTZ = tz;
+    lookAt(ex, ey, ez, tx, ty, tz);
+    float lp[4] = { 0.4f, 1.0f, 0.7f, 0.0f };
+    glLightfv(GL_LIGHT0, GL_POSITION, lp);
+    glGetFloatv(GL_MODELVIEW_MATRIX, mvm);
+    glGetFloatv(GL_PROJECTION_MATRIX, prm);
+}
+
+// ======================================================================
+//  Game helpers (they only call the team's functions)
+// ======================================================================
+int totalWorkers() {
+    int t = 0;
+    for (int j = OXYGEN; j <= REPAIR; j++) t = t + workers[j];
+    return t;
+}
+
+int jobOfSprite(int i, int& k) {
+    int acc = 0;
+    for (int j = OXYGEN; j <= REPAIR; j++) {
+        if (i < acc + workers[j]) { k = i - acc; return j; }
+        acc = acc + workers[j];
+    }
+    k = i;
+    return 0;
+}
+
+// outside target: workers walk to the door of their building (and go in), idle ones wait on the plaza
+void targetOf(int i, float& tx, float& tz) {
+    int k;
+    int j = jobOfSprite(i, k);
+    if (j == 0) { tx = -8.0f + (i % 10) * 1.6f; tz = 5.5f + (i / 10) * 1.5f; }
+    else doorWorld(j, tx, tz);
+}
+void snapSprites() {
+    for (int i = 0; i < TOTAL_WORKERS; i++) targetOf(i, sp[i].x, sp[i].z);
+}
+
+void goReport() { insideB = 0; screen = REPORT; }
+
+void startGame() {
+    resetGame();                       // Part 18
+    setSeed(0);                        // Part 20
+    day = 1;
+    playerName = "Commander";
+    for (int j = OXYGEN; j <= REPAIR; j++) workers[j] = 4;   // 5 x 4 = 20
+    eventLine = "Assign your workers for Sol 1";
+    cmdX = 0; cmdZ = 12; cmdHeading = 180;
+    insideB = 0;
+    running = false;
+    eventAnim = 0; evType = 0; pendingEnd = 0;
+    fade = 0; fadeState = 0;
+    camYaw = 0; camPitch = 0.5f; camDist = 26.0f;
+    camTX = cmdX; camTZ = cmdZ;
+    pg3dTime = 0.0f;
+    pg3dPhase = 0;
+    heliX = 0.0f; heliY = 13.5f; heliZ = 14.0f;
+    heliYaw = 0.0f; heliPitch = 6.0f; heliRoll = 0.0f;
+    heliRotorSpeed = 980.0f; heliVisible = true; heliDone = false;
+    heliCamBlend = 0.0f;
+    activeChar = 0;
+    pilotX = 0.0f; pilotZ = 0.0f; pilotHeading = 0.0f; pilotMoving = false;
+    pilotDirX = 0.0f; pilotDirZ = 1.0f;
+    initSquad();
+    snapSprites();
+    screen = GAME;
+}
+
+string eventString() {
+    string s = "No event today";
+    if (eventType == 1) s = "Dust storm! Power -" + to_string(eventAmount);
+    if (eventType == 2) s = "Equipment failure! Oxygen -" + to_string(eventAmount);
+    if (eventType == 3) s = "Water leak! Water -" + to_string(eventAmount);
+    if (eventType == 4) s = "Crop disease! Food -" + to_string(eventAmount);
+    if (eventType == 5) s = "Supply ship! Water +" + to_string(SUPPLY_BONUS) +
+                            ", Food +" + to_string(SUPPLY_BONUS);
+    if (eventType >= 1 && eventType <= 4 && eventAmount < eventBase)
+        s = s + " (repair crew reduced it)";
+    return s;
+}
+
+void playSol() {
+    simulateSol(0);                    // Part 24: event + production
+    eventLine = "Sol " + to_string(day) + ": " + eventString();
+    if (eventType != 0) { evType = eventType; eventAnim = EVENT_TIME; }
+    int r = checkEnd();                // Part 17
+    if (r == 0 && day >= TOTAL_DAYS) { // survived all sols
+        r = 1;
+        daysSurvived = TOTAL_DAYS;
+    }
+    if (r != 0) {
+        finalResult = r;
+        if (eventAnim > 0) pendingEnd = 1;   // show report after the animation
+        else goReport();
+    }
+    else day++;
+}
+
+// building whose door is next to the Commander (city only)
+int nearBuilding() {
+    if (insideB != 0) return 0;
+    int best = 0;
+    float bestD = 9999;
+    for (int j = OXYGEN; j <= REPAIR; j++) {
+        float dx, dz;
+        doorWorld(j, dx, dz);
+        float ax = (activeChar == 1 && pg3dPhase == 2) ? pilotX : cmdX;
+        float az = (activeChar == 1 && pg3dPhase == 2) ? pilotZ : cmdZ;
+        float d = sqrt((ax - dx) * (ax - dx) + (az - dz) * (az - dz));
+        if (d < 6.5f && d < bestD) { best = j; bestD = d; }
+    }
+    return best;
+}
+
+// Commander actions (use the team's moveWorkers, Part 30)
+void commanderAdd(int job) {
+    int from = 0;
+    for (int j = OXYGEN; j <= REPAIR; j++)
+        if (j != job && workers[j] > 0 && (from == 0 || workers[j] > workers[from])) from = j;
+    if (from != 0) moveWorkers(from, job, 1);
+}
+void commanderRemove(int job) {
+    int to = 0;
+    for (int j = OXYGEN; j <= REPAIR; j++)
+        if (j != job && (to == 0 || workers[j] < workers[to])) to = j;
+    if (to != 0 && workers[job] > 0) moveWorkers(job, to, 1);
+}
+
+void startRun() {
+    if (!busy() && totalWorkers() == TOTAL_WORKERS) { running = true; runTime = 0; }
+}
+
+// enter / leave buildings with a fade
+void startFade(int target) {
+    if (fadeState == 0) { fadeTarget = target; fadeState = 1; }
+}
+void enterBuilding(int j) {
+    savedYaw = camYaw; savedPitch = camPitch; savedDist = camDist;
+    insideB = j;
+    camYaw = 0; camPitch = 0.75f; camDist = 24.0f;
+    intX = 0; intZ = 10.5f; intHeading = 180;
+}
+void exitBuilding() {
+    int j = insideB;
+    insideB = 0;
+    float h = bRot[j] * PI_F / 180.0f;
+    cmdX = bPos[j].x + (DOOR_OFF + 2.5f) * sin(h);
+    cmdZ = bPos[j].z + (DOOR_OFF + 2.5f) * cos(h);
+    cmdHeading = bRot[j];
+    camYaw = savedYaw; camPitch = savedPitch; camDist = savedDist;
+    camTX = cmdX; camTZ = cmdZ;
+}
+
+void updateSprites(float dt) {
+    for (int i = 0; i < TOTAL_WORKERS; i++) {
+        float tx, tz;
+        targetOf(i, tx, tz);
+        float dx = tx - sp[i].x, dz = tz - sp[i].z;
+        float d = sqrt(dx * dx + dz * dz);
+        float step = 6.0f * dt;
+        if (d <= step) { sp[i].x = tx; sp[i].z = tz; }
+        else { sp[i].x += dx / d * step; sp[i].z += dz / d * step; }
+    }
+}
+
+// keep the Commander out of the building halls
+void collide(float& x, float& z) {
+    for (int j = OXYGEN; j <= REPAIR; j++) {
+        float h = bRot[j] * PI_F / 180.0f, c = cos(h), s = sin(h);
+        float dx = x - bPos[j].x, dz = z - bPos[j].z;
+        float lx = dx * c - dz * s, lz = dx * s + dz * c;
+        float hw = (j == REPAIR) ? 10.0f : (j == FOOD ? 10.2f : 9.2f);
+        float hd = (j == REPAIR) ? 6.8f : 6.2f;
+        if (fabs(lx) < hw && fabs(lz) < hd) {
+            float ox = hw - fabs(lx), oz = hd - fabs(lz);
+            if (ox < oz) lx = (lx < 0) ? -hw : hw;
+            else lz = (lz < 0) ? -hd : hd;
+            x = bPos[j].x + lx * c + lz * s;
+            z = bPos[j].z - lx * s + lz * c;
+        }
+    }
+}
+
+void updateGame(float dt) {
+    if (fadeState == 1) {
+        fade += dt * 4;
+        if (fade >= 1) {
+            fade = 1;
+            if (fadeTarget > 0) enterBuilding(fadeTarget);
+            else exitBuilding();
+            fadeState = 2;
+        }
+    } else if (fadeState == 2) {
+        fade -= dt * 4;
+        if (fade <= 0) { fade = 0; fadeState = 0; }
+    }
+
+    cmdMoving = false;
+    pilotMoving = false;
+    intMoving = false;
+    if (running) {
+        runTime = runTime + dt;
+        if (runTime >= 1.5f) { running = false; playSol(); }
+    }
+    if (eventAnim > 0) {
+        eventAnim = eventAnim - dt;
+        if (eventAnim <= 0) {
+            eventAnim = 0;
+            if (pendingEnd == 1) { pendingEnd = 0; goReport(); }
+        }
+    }
+
+    if (!running && fadeState == 0) {                        // Commander moves relative to the camera
+        float fx = -sin(camYaw), fz = -cos(camYaw);
+        float rx = cos(camYaw), rz = -sin(camYaw);
+        float mx = 0, mz = 0;
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::W) || sf::Keyboard::isKeyPressed(sf::Keyboard::Up))    { mx += fx; mz += fz; }
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::S) || sf::Keyboard::isKeyPressed(sf::Keyboard::Down))  { mx -= fx; mz -= fz; }
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::D) || sf::Keyboard::isKeyPressed(sf::Keyboard::Right)) { mx += rx; mz += rz; }
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::A) || sf::Keyboard::isKeyPressed(sf::Keyboard::Left))  { mx -= rx; mz -= rz; }
+        float ml = sqrt(mx * mx + mz * mz);
+        if (ml > 0.01f) {
+            mx /= ml; mz /= ml;
+            if (insideB == 0) {
+                if (activeChar == 1 && pg3dPhase == 2) {
+                    pilotX += mx * 9.5f * dt;
+                    pilotZ += mz * 9.5f * dt;
+                    pilotHeading = atan2(mx, mz) * 180.0f / PI_F;
+                    pilotDirX = pilotDirX * 0.85f + mx * 0.15f;
+                    pilotDirZ = pilotDirZ * 0.85f + mz * 0.15f;
+                    float pdl = sqrt(pilotDirX * pilotDirX + pilotDirZ * pilotDirZ);
+                    if (pdl > 0.001f) { pilotDirX /= pdl; pilotDirZ /= pdl; }
+                    pilotMoving = true;
+                    // Check if walking left or right relative to the camera for crisp mirror facing
+                    float screenRight = mx * rx + mz * rz;
+                    if (fabs(screenRight) > 0.08f) pilotFacingRight = (screenRight > 0.0f);
+                } else {
+                    cmdX += mx * 9.0f * dt;
+                    cmdZ += mz * 9.0f * dt;
+                    cmdHeading = atan2(mx, mz) * 180.0f / PI_F;
+                    cmdMoving = true;
+                }
+            } else {
+                intX += mx * 6.5f * dt;
+                intZ += mz * 6.5f * dt;
+                intHeading = atan2(mx, mz) * 180.0f / PI_F;
+                intMoving = true;
+            }
+        }
+    }
+    if (insideB == 0) {
+        collide(cmdX, cmdZ);
+        if (cmdX < -75) cmdX = -75;
+        if (cmdX > 75) cmdX = 75;
+        if (cmdZ < -58) cmdZ = -58;
+        if (cmdZ > 75) cmdZ = 75;
+        if (pg3dPhase == 2) {
+            collide(pilotX, pilotZ);
+            if (pilotX < -75) pilotX = -75;
+            if (pilotX > 75) pilotX = 75;
+            if (pilotZ < -58) pilotZ = -58;
+            if (pilotZ > 75) pilotZ = 75;
+        }
+    } else {
+        if (intX < -13.5f) intX = -13.5f;
+        if (intX > 13.5f) intX = 13.5f;
+        if (intZ < -9.5f) intZ = -9.5f;
+        if (intZ > 11.8f) intZ = 11.8f;
+    }
+
+    // Advance realistic walk cycle timer and spawn Martian footstep dust puffs
+    if (pilotMoving) {
+        pilotWalkTime += dt;
+        footDustTimer += dt;
+        if (footDustTimer >= 0.16f) {
+            footDustTimer = 0.0f;
+            float ax = (insideB == 0) ? pilotX : intX;
+            float az = (insideB == 0) ? pilotZ : intZ;
+            footDust[footDustHead].x = ax + (hsh((int)(gt * 31)) - 0.5f) * 0.7f;
+            footDust[footDustHead].y = 0.18f;
+            footDust[footDustHead].z = az + (hsh((int)(gt * 47)) - 0.5f) * 0.7f;
+            footDust[footDustHead].maxLife = 0.55f;
+            footDust[footDustHead].life = 0.55f;
+            footDustHead = (footDustHead + 1) % MAX_DUST;
+        }
+    }
+    for (int i = 0; i < MAX_DUST; i++) {
+        if (footDust[i].life > 0.0f) {
+            footDust[i].life -= dt;
+            footDust[i].y += 0.45f * dt;
+        }
+    }
+
+    // camera follows the Commander (or the event)
+    float fx = (activeChar == 1 && pg3dPhase == 2) ? pilotX : cmdX;
+    float fz = (activeChar == 1 && pg3dPhase == 2) ? pilotZ : cmdZ;
+    if (eventAnim > 0) {
+        if (evType >= 2 && evType <= 4) { fx = bPos[evType == 2 ? OXYGEN : (evType == 3 ? WATER : FOOD)].x;
+                                          fz = bPos[evType == 2 ? OXYGEN : (evType == 3 ? WATER : FOOD)].z + 6; }
+        if (evType == 5) { fx = 0; fz = 4; }
+    }
+    float k = fmin(1.0f, 3.0f * dt);
+    camTX += (fx - camTX) * k;
+    camTZ += (fz - camTZ) * k;
+}
+
+// ======================================================================
+//  Characters
+// ======================================================================
+void drawCharactersOutside() {
+    for (int n = 0; n < 5; n++) {                            // ambient civilians on the plaza
+        float r = 11.5f + n * 0.9f, dir = (n % 2) ? 1.0f : -1.0f;
+        float a = gt * 0.22f * dir + n * 1.3f;
+        float x = r * cos(a), z = r * sin(a);
+        float heading = atan2(-sin(a) * dir, cos(a) * dir) * 180.0f / PI_F;
+        drawAstronaut(x, 0, z, heading, C(225, 225, 232), C(120, 170, 220), true, false, n * 1.7f, 0.95f, 0);
+    }
+    float b = gt * 0.15f;                                    // rover on the ring road
+    drawRover(26 * cos(b), 0, 26 * sin(b), atan2(-sin(b), cos(b)) * 180.0f / PI_F, 1.1f);
+
+    for (int i = 0; i < TOTAL_WORKERS; i++) {                // workers walk to their door and go in
+        float tx, tz;
+        targetOf(i, tx, tz);
+        float dx = tx - sp[i].x, dz = tz - sp[i].z;
+        bool walking = (dx * dx + dz * dz) > 0.01f;
+        int k;
+        int j = jobOfSprite(i, k);
+        if (j != 0 && !walking) continue;                    // inside the building now
+        float heading = walking ? atan2(dx, dz) * 180.0f / PI_F : 0;
+        float shake = stormNow() ? sin(gt * 45 + i) * 0.06f : 0;
+        drawAstronaut(sp[i].x + shake, 0, sp[i].z, heading, C(238, 238, 244), jobColor(j),
+                      walking, false, (float)i, 0.95f, j);
+    }
+    float shake = stormNow() ? sin(gt * 45) * 0.06f : 0;     // the Commander
+    drawAstronaut(cmdX + shake, 0, cmdZ, cmdHeading, C(255, 150, 60), C(255, 255, 255),
+                  cmdMoving, false, 0, 1.25f, 0);
+    if (activeChar == 0 || pg3dPhase < 2) {
+        glPushMatrix();
+        glTranslatef(cmdX, 3.5f + 0.15f * sin(gt * 5), cmdZ);
+        glRotatef(180, 1, 0, 0);
+        glRotatef(gt * 120, 0, 1, 0);
+        cone(0, 0, 0, 0.3f, 0.55f, C(255, 230, 80));
+        glPopMatrix();
+    }
+}
+
+void drawCharactersInside(int j) {
+    for (int k = 0; k < workers[j]; k++) {
+        float jump = running ? fabs(sin(gt * 12 + k)) * 0.15f : 0;
+        drawAstronaut(stX(k), jump, stZ(k), (float)((k * 37) % 30) - 15.0f, C(238, 238, 244), jobColor(j),
+                      false, true, (float)k, 0.95f, j);
+    }
+    if (activeChar == 1 && (hasPilotStand || hasPilotFace)) {
+        drawStandingPilot(intX, intZ, intMoving, false);
+    } else {
+        drawAstronaut(intX, 0, intZ, intHeading, C(255, 150, 60), C(255, 255, 255), intMoving, false, 0, 1.25f, 0);
+    }
+    glPushMatrix();
+    glTranslatef(intX, ((activeChar == 1) ? 9.20f : 3.5f) + 0.15f * sin(gt * 5), intZ);
+    glRotatef(180, 1, 0, 0);
+    glRotatef(gt * 120, 0, 1, 0);
+    cone(0, 0, 0, 0.3f, 0.55f, C(255, 230, 80));
+    glPopMatrix();
+}
+
+// highlight ring on the ground at the door we can enter
+void drawNearRing(int nb) {
+    if (nb == 0) return;
+    float dx, dz;
+    doorWorld(nb, dx, dz);
+    lit(false);
+    dmask(false);
+    disc(dx, 0.12f, dz, 3.4f, sf::Color(255, 255, 255, (int)(55 + 30 * sin(gt * 6))));
+    dmask(true);
+    lit(true);
+}
+
+// ======================================================================
+//  HUD + screens (2D, SFML)
+// ======================================================================
+void drawSky(sf::RenderWindow& w, bool interior) {
+    sf::VertexArray sky(sf::Quads, 4);
+    sf::Color top = interior ? sf::Color(10, 12, 18) : sf::Color(45, 18, 42);
+    sf::Color bot = interior ? sf::Color(20, 24, 32) : sf::Color(215, 120, 85);
+    sky[0] = sf::Vertex(sf::Vector2f(0, 0), top);
+    sky[1] = sf::Vertex(sf::Vector2f(WIN_W, 0), top);
+    sky[2] = sf::Vertex(sf::Vector2f(WIN_W, WIN_H * 0.6f), bot);
+    sky[3] = sf::Vertex(sf::Vector2f(0, WIN_H * 0.6f), bot);
+    w.draw(sky);
+    rect2(w, 0, WIN_H * 0.6f, WIN_W, WIN_H * 0.4f, bot);
+}
+
+void drawLabels(sf::RenderWindow& w, int nb) {
+    for (int j = OXYGEN; j <= REPAIR; j++) {
+        float sx, sy;
+        if (!project(bPos[j].x, 15.0f, bPos[j].z, sx, sy)) continue;
+        rect2(w, sx - 80, sy - 12, 160, 22, sf::Color(20, 10, 10, 190));
+        drawText(w, buildingName(j), sx - 76, sy - 11, 13, sf::Color(255, 235, 210));
+        rect2(w, sx + 56, sy - 12, 24, 22, jobColor(j));
+        drawText(w, to_string(workers[j]), sx + 61, sy - 12, 15, sf::Color(20, 20, 20));
+        if (j == nb) rect2(w, sx - 80, sy + 10, 160, 3, sf::Color::White);
+    }
+    float sx, sy;
+    if (project(cmdX, 4.3f, cmdZ, sx, sy))
+        drawText(w, (activeChar == 0 || pg3dPhase < 2) ? "You (Cmd)" : "Cmd",
+                 sx - 24, sy - 12, 14, (activeChar == 0 || pg3dPhase < 2) ? sf::Color(255, 230, 80) : sf::Color(220, 220, 220));
+    if (pg3dPhase == 2 && project(pilotX, 9.85f, pilotZ, sx, sy))
+        drawText(w, (activeChar == 1) ? "You" : "Pilot",
+                 sx - 14, sy - 12, 16, (activeChar == 1) ? sf::Color(255, 230, 80) : sf::Color(180, 235, 180));
+    if (pg3dPhase == 2) {
+        for (int i = 0; i < NUM_SQUAD; i++) {
+            float fy = (squad[i].hasStand || squad[i].hasWalk || squad[i].hasBody) ? 8.55f : 3.8f;
+            if (project(squad[i].x, fy, squad[i].z, sx, sy))
+                drawText(w, squad[i].label, sx - 22, sy - 10, 12, squad[i].accentColor);
+        }
+    }
+}
+
+void drawMiniMap(sf::RenderWindow& w) {
+    float mx0 = WIN_W - 130, my0 = 120, sz = 120, sc = 0.8f;
+    rect2(w, mx0, my0, sz, sz, sf::Color(15, 8, 8, 190));
+    sf::CircleShape plaza(16 * sc);
+    plaza.setOrigin(16 * sc, 16 * sc);
+    plaza.setPosition(mx0 + sz / 2, my0 + sz / 2 + (0 - 5) * sc);
+    plaza.setFillColor(sf::Color(110, 105, 108));
+    w.draw(plaza);
+    for (int j = OXYGEN; j <= REPAIR; j++) {
+        rect2(w, mx0 + sz / 2 + bPos[j].x * sc - 5, my0 + sz / 2 + (bPos[j].z - 5) * sc - 4, 10, 8, jobColor(j));
+    }
+    float ax = (activeChar == 1 && pg3dPhase == 2) ? pilotX : cmdX;
+    float az = (activeChar == 1 && pg3dPhase == 2) ? pilotZ : cmdZ;
+    float px = (insideB == 0) ? ax : bPos[insideB].x, pz = (insideB == 0) ? az : bPos[insideB].z;
+    float dx = mx0 + sz / 2 + px * sc, dy = my0 + sz / 2 + (pz - 5) * sc;
+    if (dx < mx0 + 3) dx = mx0 + 3;
+    if (dx > mx0 + sz - 3) dx = mx0 + sz - 3;
+    if (dy < my0 + 3) dy = my0 + 3;
+    if (dy > my0 + sz - 3) dy = my0 + sz - 3;
+    sf::CircleShape me(3.5f);
+    me.setOrigin(3.5f, 3.5f);
+    me.setPosition(dx, dy);
+    me.setFillColor(sf::Color(255, 230, 80));
+    w.draw(me);
+}
+
+void drawHUD(sf::RenderWindow& w, int nb) {
+    if (stormFade() > 0)
+        rect2(w, 0, 0, WIN_W, WIN_H, sf::Color(170, 90, 50, (int)(70 * stormFade())));
+    if (insideB != 0 && eventAnim > 0 && evType >= 2 && evType <= 4) {      // alarm while inside
+        float a = 0.5f + 0.5f * sin(gt * 10);
+        rect2(w, 0, 0, WIN_W, WIN_H, sf::Color(255, 30, 30, (int)(45 * a)));
+    }
+    if (insideB == 0) { drawLabels(w, nb); drawMiniMap(w); }
+
+    if (eventAnim > 0 && evType != 0) {                                      // event banner
+        float p = EVENT_TIME - eventAnim;
+        float f = fmin(1.0f, fmin(p, eventAnim) / 0.5f);
+        rect2(w, 0, 84, WIN_W, 28, sf::Color(0, 0, 0, (int)(150 * f)));
+        drawText(w, eventString(), 20, 86, 19, sf::Color(255, 230, 120, (int)(255 * f)));
+    }
+
+    rect2(w, 0, 0, WIN_W, 82, sf::Color(20, 8, 10, 205));                   // top panel
+    drawText(w, "SOL " + to_string(day) + " / " + to_string(TOTAL_DAYS), 20, 6, 26);
+    for (int i = OXYGEN; i <= FOOD; i++) {
+        float x = 190 + (i - 1) * 195;
+        drawText(w, names[i], x, 6, 16);
+        rect2(w, x, 32, 150, 16, sf::Color(60, 40, 40));
+        sf::Color bc = (resource[i] < 20) ? sf::Color(220, 50, 50)
+                     : (resource[i] < 50) ? sf::Color(230, 160, 40) : sf::Color(70, 190, 90);
+        rect2(w, x, 32, 1.5f * resource[i], 16, bc);
+        drawText(w, to_string(resource[i]) + "%", x + 158, 28, 16);
+    }
+    if (powerShortage == 1) drawText(w, "Low power: Oxygen and Water production halved", 190, 56, 16, sf::Color(230, 160, 40));
+    if (waterShortage == 1) drawText(w, "Low water: Food production halved", 640, 56, 16, sf::Color(230, 160, 40));
+    if (insideB != 0)
+        drawText(w, "INSIDE: " + buildingName(insideB) + "  (" + to_string(workers[insideB]) + " workers)", 20, 44, 18,
+                 jobColor(insideB));
+
+    rect2(w, 0, 520, WIN_W, 180, sf::Color(20, 8, 10, 215));                // bottom panel
+    string hint;
+    sf::Color hc = sf::Color(235, 205, 180);
+    if (insideB != 0) {
+        if (fabs(intX) < 3.5f && intZ > 9.0f) { hint = "F = leave the building"; hc = sf::Color::White; }
+        else hint = "E / Q = +1 / -1 worker here    |    walk to the green circle at the door and press F to leave";
+    } else if (nb != 0) {
+        hint = "F = enter " + buildingName(nb) + "     E / Q = +1 / -1 worker";
+        hc = sf::Color::White;
+    } else if (pg3dPhase == 2) {
+        hint = "WASD = move   |   Tab / C = switch character (Commander / Pilot)   |   F = enter building";
+    } else hint = "WASD = move    |    walk to a building door and press F to go inside";
+    drawText(w, hint, 20, 524, 18, hc);
+    drawText(w, "Right-drag: rotate camera    Wheel: zoom", 700, 548, 14, sf::Color(200, 170, 150));
+
+    for (int j = OXYGEN; j <= REPAIR; j++) {
+        float gx = 20 + (j - 1) * 190;
+        drawText(w, names[j], gx, 550, 16);
+        drawButton(w, "-", gx, 574, 32, 32);
+        drawText(w, to_string(workers[j]), gx + 42, 578, 20);
+        drawButton(w, "+", gx + 80, 574, 32, 32);
+    }
+    int total = totalWorkers();
+    sf::Color tc = (total == TOTAL_WORKERS) ? sf::Color::Green : sf::Color::Yellow;
+    drawText(w, "Total: " + to_string(total) + " / " + to_string(TOTAL_WORKERS), 20, 624, 20, tc);
+    drawButton(w, busy() ? "Working..." : "Run sol (Space)", 330, 614, 260, 44, total == TOTAL_WORKERS && !busy());
+    drawText(w, eventLine, 20, 666, 20, sf::Color(255, 210, 120));
+    if (fade > 0) rect2(w, 0, 0, WIN_W, WIN_H, sf::Color(0, 0, 0, (int)(255 * fade)));
+}
+
+void drawMenu(sf::RenderWindow& w) {
+    rect2(w, 0, 0, WIN_W, WIN_H, sf::Color(15, 6, 8, (pg3dPhase == 0) ? 70 : 115));
+    drawText(w, "MARS COLONY MANAGER 3D", 270, 90, 40);
+    drawButton(w, "1. Manual mode", 350, 220, 300, 50);
+    drawButton(w, "2. Auto-run mode (coming soon)", 350, 290, 300, 50, false);
+    drawButton(w, "3. How to play", 350, 360, 300, 50);
+    drawButton(w, "0. Exit", 350, 430, 300, 50);
+}
+
+void drawReport(sf::RenderWindow& w) {
+    rect2(w, 0, 0, WIN_W, WIN_H, sf::Color(15, 6, 8, 210));
+    int avg = (resource[OXYGEN] + resource[WATER] + resource[POWER] + resource[FOOD]) / 4;
+    int score = calcScore(daysSurvived, avg, eventsSurvived);   // Part 33
+    int rk = getRank(finalResult, score, lostDay);              // Part 34
+    string rankNames[5] = {"", "COMMANDER", "SURVIVOR", "CADET", "FAILED MISSION"};
+    drawText(w, "FINAL RESULT", 380, 40, 36);
+    if (finalResult == 1)
+        drawText(w, "COLONY SURVIVED " + to_string(TOTAL_DAYS) + " SOLS", 330, 110, 26, sf::Color::Green);
+    else
+        drawText(w, "COLONY LOST ON SOL " + to_string(lostDay) + " (" + names[lostResource] + " = 0)",
+                 270, 110, 26, sf::Color(230, 80, 80));
+    drawText(w, "Events survived: " + to_string(eventsSurvived), 380, 190, 22);
+    drawText(w, "Days survived: " + to_string(daysSurvived), 380, 225, 22);
+    drawText(w, "Score: " + to_string(score), 380, 260, 22);
+    drawText(w, "Rank: " + rankNames[rk], 380, 295, 22);
+    for (int i = OXYGEN; i <= FOOD; i++)
+        drawText(w, names[i] + ": " + to_string(resource[i]) + "%", 380, 350 + (i - 1) * 32, 20);
+    drawButton(w, "Play again", 300, 560, 180, 50);
+    drawButton(w, "Main menu", 520, 560, 180, 50);
+}
+
+void drawHelp(sf::RenderWindow& w) {
+    rect2(w, 0, 0, WIN_W, WIN_H, sf::Color(15, 6, 8, 215));
+    drawText(w, "HOW TO PLAY", 390, 30, 36);
+    drawText(w, "Keep the colony alive for 30 sols. If any resource reaches 0, you lose.", 110, 95, 20);
+    drawText(w, "Resources: Oxygen, Water, Power, Food (start at 80, max 100).", 110, 127, 20);
+    drawText(w, "You have 20 workers in 5 jobs. The total must always be 20.", 110, 159, 20);
+    drawText(w, "Each production worker adds 1 per sol. Daily use: 4 / 4 / 3 / 4.", 110, 191, 20);
+    drawText(w, "Power below 30 halves Oxygen and Water. Water below 20 halves Food.", 110, 223, 20);
+    drawText(w, "Random events (storm, leak, ship...) happen in the city. Repair workers reduce damage.", 110, 255, 20);
+    drawText(w, "Score = days x 10 + average resources + events x 5.", 110, 287, 20);
+    drawText(w, "WASD / arrows = walk through the city.  Right-drag = rotate camera, wheel = zoom.", 110, 335, 20, sf::Color(255, 210, 120));
+    drawText(w, "Stand at a building door and press F to go INSIDE and see your workers at work.", 110, 367, 20, sf::Color(255, 210, 120));
+    drawText(w, "Inside, walk to the green circle at the door and press F to leave.", 110, 399, 20, sf::Color(255, 210, 120));
+    drawText(w, "E = +1 worker, Q = -1 worker (at a door or inside). Or use the +/- buttons.", 110, 431, 20, sf::Color(255, 210, 120));
+    drawText(w, "Press Space or click 'Run sol' when the total is 20.", 110, 463, 20, sf::Color(255, 210, 120));
+    drawButton(w, "Back", 400, 560, 200, 50);
+}
+
+// ======================================================================
+//  main
+// ======================================================================
+int main() {
+    sf::ContextSettings settings;
+    settings.depthBits = 24;
+    settings.antialiasingLevel = 4;
+    sf::RenderWindow window(sf::VideoMode(WIN_W, WIN_H), "Mars Colony Manager 3D",
+                            sf::Style::Titlebar | sf::Style::Close, settings);
+    window.setFramerateLimit(60);
+    if (!font.loadFromFile("C:/Windows/Fonts/arial.ttf") &&
+        !font.loadFromFile("C:/Windows/Fonts/segoeui.ttf") &&
+        !font.loadFromFile("C:/Windows/Fonts/tahoma.ttf")) return 1;
+
+    loadPilotFace3D();
+    loadPilotStand3D();
+    loadPilotWalk3D();
+    loadSquadTextures();
+    initCity();
+    resetGame();                                     // city behind the menu
+    for (int j = OXYGEN; j <= REPAIR; j++) workers[j] = 4;
+    snapSprites();
+
+    sf::Clock clock;
+    while (window.isOpen()) {
+        float dt = clock.restart().asSeconds();
+        if (dt > 0.1f) dt = 0.1f;
+        gt = gt + dt;
+
+        sf::Event event;
+        while (window.pollEvent(event)) {
+            if (event.type == sf::Event::Closed) window.close();
+
+            if (event.type == sf::Event::KeyPressed && screen == GAME && !busy() && fadeState == 0) {
+                int nb = (insideB != 0) ? insideB : nearBuilding();
+                if (event.key.code == sf::Keyboard::E && nb != 0) commanderAdd(nb);
+                if (event.key.code == sf::Keyboard::Q && nb != 0) commanderRemove(nb);
+                if (event.key.code == sf::Keyboard::Space || event.key.code == sf::Keyboard::Enter) startRun();
+                if ((event.key.code == sf::Keyboard::Tab || event.key.code == sf::Keyboard::C) && pg3dPhase == 2 && insideB == 0) {
+                    activeChar = 1 - activeChar;
+                }
+                if (event.key.code == sf::Keyboard::F) {
+                    if (insideB == 0) { int b = nearBuilding(); if (b != 0) startFade(b); }
+                    else if (fabs(intX) < 3.5f && intZ > 9.0f) startFade(-1);
+                }
+            }
+
+            // camera: right-drag rotate, wheel zoom
+            if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Right) {
+                dragging = true;
+                lastMX = event.mouseButton.x;
+                lastMY = event.mouseButton.y;
+            }
+            if (event.type == sf::Event::MouseButtonReleased && event.mouseButton.button == sf::Mouse::Right)
+                dragging = false;
+            if (event.type == sf::Event::MouseMoved && dragging && screen == GAME) {
+                camYaw -= (event.mouseMove.x - lastMX) * 0.008f;
+                camPitch += (event.mouseMove.y - lastMY) * 0.006f;
+                if (insideB != 0) {
+                    if (camYaw < -0.7f) camYaw = -0.7f;
+                    if (camYaw > 0.7f) camYaw = 0.7f;
+                    if (camPitch < 0.45f) camPitch = 0.45f;
+                    if (camPitch > 1.2f) camPitch = 1.2f;
+                } else {
+                    if (camPitch < 0.12f) camPitch = 0.12f;
+                    if (camPitch > 1.35f) camPitch = 1.35f;
+                }
+                lastMX = event.mouseMove.x;
+                lastMY = event.mouseMove.y;
+            }
+            if (event.type == sf::Event::MouseWheelScrolled && screen == GAME) {
+                camDist -= event.mouseWheelScroll.delta * 2.0f;
+                float lo = (insideB != 0) ? 14.0f : 10.0f, hi = (insideB != 0) ? 26.0f : 60.0f;
+                if (camDist < lo) camDist = lo;
+                if (camDist > hi) camDist = hi;
+            }
+
+            if (event.type == sf::Event::MouseButtonPressed &&
+                event.mouseButton.button == sf::Mouse::Left) {
+                sf::Vector2f m((float)event.mouseButton.x, (float)event.mouseButton.y);
+
+                if (screen == MENU) {
+                    if (hit(350, 220, 300, 50, m)) startGame();
+                    if (hit(350, 360, 300, 50, m)) screen = HELP;
+                    if (hit(350, 430, 300, 50, m)) window.close();
+                } else if (screen == GAME && !busy()) {
+                    for (int j = OXYGEN; j <= REPAIR; j++) {
+                        float gx = 20 + (j - 1) * 190;
+                        if (hit(gx, 574, 32, 32, m) && workers[j] > 0) workers[j]--;
+                        if (hit(gx + 80, 574, 32, 32, m) && totalWorkers() < TOTAL_WORKERS) workers[j]++;
+                    }
+                    if (hit(330, 614, 260, 44, m)) startRun();
+                } else if (screen == REPORT) {
+                    if (hit(300, 560, 180, 50, m)) startGame();
+                    if (hit(520, 560, 180, 50, m)) screen = MENU;
+                } else if (screen == HELP) {
+                    if (hit(400, 560, 200, 50, m)) screen = MENU;
+                }
+            }
+        }
+
+        if (screen == GAME) updateGame(dt);
+        updateSprites(dt);
+
+        // ---------- draw ----------
+        bool interior = (screen == GAME && insideB != 0);
+        window.setActive(true);
+        window.clear(sf::Color(45, 18, 42));
+        window.pushGLStates();
+        drawSky(window, interior);
+        window.popGLStates();
+
+        float yaw, pitch, dist, tx, ty, tz;
+        if (screen == GAME) {
+            yaw = camYaw; pitch = camPitch; dist = camDist;
+            if (interior) { tx = 0; ty = 1.5f; tz = 1.5f; }
+            else { tx = camTX; ty = 1.5f; tz = camTZ - 2; }
+        } else {                                                 // slow orbit over the city
+            yaw = gt * 0.1f; pitch = 0.33f; dist = 75; tx = 0; ty = 3; tz = -12;
+        }
+        setupFrame(yaw, pitch, dist, tx, ty, tz, interior);
+        updateParaglider3D(dt);
+
+        int nb = 0;
+        if (interior) {
+            drawInterior(insideB);
+            drawCharactersInside(insideB);
+        } else {
+            nb = (screen == GAME && !busy()) ? nearBuilding() : 0;
+            drawCityStatic();
+            drawNearRing(nb);
+            drawCharactersOutside();
+            drawFoodGlass();
+            drawParaglider3D();
+            drawEvent3D();
+        }
+        glDisable(GL_FOG);
+        glDisable(GL_LIGHTING);
+        glDepthMask(GL_TRUE);
+
+        window.pushGLStates();
+        if (screen == GAME)   drawHUD(window, nb);
+        if (screen == MENU)   drawMenu(window);
+        if (screen == REPORT) drawReport(window);
+        if (screen == HELP)   drawHelp(window);
+        window.popGLStates();
+        window.display();
+    }
+    return 0;
 }
