@@ -2,10 +2,12 @@
 
 # 🚀 Mars Colony Manager
 
-**A console-based resource management simulation written in C++**
+**A Mars Colony Survival and Resource Management Simulation developed in C++, featuring SFML and OpenGL, with AI assistance for graphical development.**
 
 ![Language](https://img.shields.io/badge/language-C%2B%2B-00599C?logo=cplusplus&logoColor=white)
-![Interface](https://img.shields.io/badge/interface-console-black)
+![Graphics](https://img.shields.io/badge/graphics-SFML%202.6.1-green)
+![OpenGL](https://img.shields.io/badge/3D-OpenGL-blue)
+![AI](https://img.shields.io/badge/graphics-AI%20assisted-purple)
 ![Course](https://img.shields.io/badge/course-Programming%20Fundamentals-orange)
 ![University](https://img.shields.io/badge/NUTECH-Semester%201-blue)
 
@@ -26,15 +28,18 @@
 7. [Programming Constraints](#-programming-constraints)
 8. [C++ Concepts Used](#-c-concepts-used)
 9. [How We Built It: the 35-Part Method](#-how-we-built-it-the-35-part-method)
-10. [Getting Started](#-getting-started)
-11. [Project Structure](#-project-structure)
-12. [Team](#-team)
+10. [Graphics and AI-Assisted Development](#-graphics-and-ai-assisted-development)
+11. [Getting Started](#-getting-started)
+12. [Running the Game (.exe)](#-running-the-game-exe)
+13. [Project Structure](#-project-structure)
+14. [Team](#-team)
+15. [GitHub Contribution Statistics](#-github-contribution-statistics)
 
 ---
 
 ## 🌍 Overview
 
-**Mars Colony Manager** is a text-only simulation game. You command a small colony of **20 colonists** on Mars for **30 days (called sols)**.
+**Mars Colony Manager** is a resource management simulation game where you command a small colony of **20 colonists** on Mars for **30 days (called sols)**.
 
 The colony depends on four resources:
 
@@ -57,8 +62,10 @@ Every sol, colonists consume resources, workers produce them, and random events 
 | Item | Details |
 |------|---------|
 | **Project name** | Mars Colony Manager |
-| **Type** | Console-based resource management simulation game |
-| **Language** | C++ (standard C++ only, no external libraries) |
+| **Type** | Resource management and survival simulation game |
+| **Language** | C++ |
+| **Graphics** | SFML 2.6.1 and OpenGL |
+| **Development assistance** | AI-assisted graphical development |
 | **Course** | Programming Fundamentals |
 | **Duration of a game** | 30 sols (days) |
 | **Colony size** | 20 colonists (workers) |
@@ -66,16 +73,17 @@ Every sol, colonists consume resources, workers produce them, and random events 
 | **Jobs** | Oxygen, Water, Power, Food, Repair |
 | **Game modes** | Manual mode and Auto-run mode |
 | **Level** | Single level: all resources start at 80, 30% daily event chance |
-| **Player** | The player enters a commander name at the start; it appears in the welcome message and the final report |
-| **Code size** | 35 functions in one file (`main.cpp`), written line by line from an algorithm guide |
-| **Team** | 5 members, 7 functions each |
+| **Player** | The player enters a commander name at the start |
+| **Original code structure** | 35 functions in `main.cpp` |
+| **Team** | 5 members |
 
 ### 🎯 Objectives
 
-- Build a complete, original program that shows strong logical thinking rather than simple record keeping.
-- Practice the core Programming Fundamentals concepts: conditions, loops, functions, arrays, strings, searching, sorting, input checking and modular design.
-- Make the program fun to use and easy to demonstrate: a full 30-sol simulation runs in seconds in auto-run mode.
-- Divide the program into 35 small parts (one function each) so every team member writes and tests exactly 7 parts.
+- Build a complete, original program that demonstrates logical thinking and problem-solving.
+- Practice core Programming Fundamentals concepts: conditions, loops, functions, arrays, strings, searching, sorting, input checking and modular design.
+- Make the program interactive and easy to demonstrate.
+- Divide the original program into 35 small parts so every team member has a defined contribution.
+- Extend the project with graphical elements and a more engaging game experience.
 
 ### 🧩 How the Program Works
 
@@ -91,19 +99,19 @@ Every sol, colonists consume resources, workers produce them, and random events 
 
 | Mode | How it works |
 |------|--------------|
-| **Manual mode** | You assign the 20 workers every day, see the status screen and the next random event. Direct control. |
+| **Manual mode** | You assign the 20 workers every day, see the status screen and the next random event. |
 | **Auto-run mode** | You enter the starting plan and up to **3 balance rules** once. The program then simulates all 30 sols by itself and prints a day-by-day report and the final result. |
 
-### ⚙️ Auto-Balance Rules (signature feature)
+### ⚙️ Auto-Balance Rules
 
 In auto-run mode you can write simple rules that the program checks every day:
 
-```
+```text
 IF Oxygen < 30 THEN move 2 workers from Power to Oxygen
 ```
 
 - Rules are checked inside the daily loop.
-- Workers are moved **only if the source job has enough people**.
+- Workers are moved only if the source job has enough people.
 - The report records which rule was applied on each day.
 
 ---
@@ -113,7 +121,7 @@ IF Oxygen < 30 THEN move 2 workers from Power to Oxygen
 ### Starting State
 
 - All four resources start at **80** (valid range: **0 to 100**).
-- **20 workers** are split among 5 jobs: Oxygen, Water, Power, Food, Repair.
+- **20 workers** are split among 5 jobs: Oxygen, Water, Power, Food and Repair.
 - The total must equal exactly **20** (input is validated).
 
 ### Daily Update
@@ -127,13 +135,13 @@ IF Oxygen < 30 THEN move 2 workers from Power to Oxygen
 
 After every update, each value is clamped between **0 and 100**.
 
-> 💡 With 4 workers on each production job the colony is exactly balanced. The remaining 4 workers can go to Repair or be moved to the weakest resource.
+> 💡 With 4 workers on each production job the colony is balanced. The remaining 4 workers can go to Repair or be moved to the weakest resource.
 
 ### Status Labels
 
 | Value | Label |
 |-------|-------|
-| below 20 | `CRITICAL` |
+| Below 20 | `CRITICAL` |
 | 20 to 49 | `LOW` |
 | 50 and above | `OK` |
 
@@ -153,19 +161,19 @@ Each day there is a **30% chance** of an event. If one happens, it is chosen wit
 
 ### Win, Lose, Score and Rank
 
-- **Lose:** any resource reaches 0 on any sol.
-- **Win:** the colony completes Sol 30.
+- **Lose:** Any resource reaches 0 on any sol.
+- **Win:** The colony completes Sol 30.
 
-```
+```text
 Score = (days survived × 10) + (average of the 4 resources) + (events survived × 5)
 ```
 
 | Rank | Condition |
 |------|-----------|
-| 🥇 **Commander** | Survived 30 sols and score of **350 or more** |
+| 🥇 **Commander** | Survived 30 sols and score of 350 or more |
 | 🥈 **Survivor** | Survived 30 sols with a lower score |
-| 🥉 **Cadet** | Colony lost on Sol **15 or later** |
-| ❌ **Failed Mission** | Colony lost **before** Sol 15 |
+| 🥉 **Cadet** | Colony lost on Sol 15 or later |
+| ❌ **Failed Mission** | Colony lost before Sol 15 |
 
 ---
 
@@ -173,22 +181,25 @@ Score = (days survived × 10) + (average of the 4 resources) + (events survived 
 
 ### Essential
 
-- **Commander name** read at the start and shown in the reports
-- **Main menu** that repeats until the player exits
-- **Worker assignment** with input checking (total must be 20)
-- **Status screen** with ASCII bars and labels (`OK`, `LOW`, `CRITICAL`)
-- **Daily update engine** with production, consumption and dependency rules
-- **Random events** with messages and repair-crew damage reduction
-- **End check** for resource collapse or Sol 30 completion
-- **Auto-run mode** with a day-by-day table
-- **Final report** with result, events survived, weakest resource, resources sorted from weakest to strongest, score, rank and a tip
+- **Commander name** read at the start and shown in reports.
+- **Main menu** that repeats until the player exits.
+- **Worker assignment** with input checking (total must be 20).
+- **Status screen** with resource levels and labels.
+- **Daily update engine** with production, consumption and dependency rules.
+- **Random events** with messages and repair-crew damage reduction.
+- **End check** for resource collapse or Sol 30 completion.
+- **Auto-run mode** with a day-by-day report.
+- **Final report** with result, events survived, weakest resource, score, rank and a tip.
 
-### Optional
+### Additional Features
 
-- **Auto-balance rules** (up to 3 IF-THEN rules)
-- **Replay with same seed** via `srand()`
-- **Quick summary** option (final result only)
-- **How to play** screen inside the program
+- **Auto-balance rules** (up to 3 IF-THEN rules).
+- **Replay with same seed** via `srand()`.
+- **Quick summary** option.
+- **How to play** screen inside the program.
+- **Graphical presentation** using SFML and OpenGL.
+- **3D graphical elements** in the SFML/OpenGL version.
+- **Visual assets** integrated into the project.
 
 ---
 
@@ -207,8 +218,8 @@ flowchart TD
 
     subgraph F [Daily Loop - same engine for both modes]
         direction TB
-        G[Apply rules<br/>auto mode only] --> H[Random event<br/>chance based]
-        H --> I[Daily update<br/>produce and consume]
+        G[Apply rules - auto mode only] --> H[Random event]
+        H --> I[Daily update]
         I --> J[Show day log]
         J --> K{Any resource at 0?}
         K -- No --> G
@@ -224,20 +235,20 @@ flowchart TD
 
 ## 🔒 Programming Constraints
 
-This project is built for **Programming Fundamentals**, so it only uses the basic tools of the course.
+The original project was built for **Programming Fundamentals**, focusing on the basic tools of the course.
 
-| ✅ Used | ❌ Not used |
-|--------|------------|
+| Used | Not used in the original console implementation |
+|------|-----------------------------------------------|
 | Variables, constants (`const`) and data types | Structs |
 | `if` / `else if` / `else`, `switch` | Classes |
 | `for`, `while`, `do-while` loops | Pointers |
-| Functions with parameters, return values and a default argument | File handling |
-| 1D arrays and a string array (`getline` for the name) | Recursion |
-| Linear search and bubble sort | External libraries |
-| `rand()` / `srand()` / `time()` | Graphics or GUI |
-| Console input/output only | |
+| Functions with parameters and return values | File handling |
+| 1D arrays and strings | Recursion |
+| Linear search and bubble sort | Advanced data structures |
+| `rand()` / `srand()` / `time()` | — |
+| Console input/output | — |
 
-The program uses **standard C++ only**: `<iostream>`, `<iomanip>`, `<cstdlib>`, `<ctime>` and `<string>`.
+The original console program uses standard C++ headers such as `<iostream>`, `<iomanip>`, `<cstdlib>`, `<ctime>` and `<string>`. The graphical version additionally uses SFML and OpenGL.
 
 ---
 
@@ -245,40 +256,40 @@ The program uses **standard C++ only**: `<iostream>`, `<iomanip>`, `<cstdlib>`, 
 
 | Concept | Where it is used |
 |---------|------------------|
-| Variables and data types | Day counter, scores, event values, menu choice |
-| Constants (`const`) | Fixed rules (30 days, 20 workers, daily use) and the codes 1 to 5 for Oxygen, Water, Power, Food and Repair |
-| Input/output (`cin`, `cout`, `iomanip`) | Menus, worker entry, aligned report columns with `setw` |
-| Arithmetic and assignment operators | Daily update formulas, score, event chance |
-| Relational and logical operators | Threshold checks, rule conditions, end conditions |
-| `if` / `else if` / `else` | Status labels, power shortage effect, rank selection |
-| Nested `if` | Auto rule: used, then below threshold, then enough workers |
-| `switch` | Event text, applying events, rank names, main menu |
-| `for` loop | Walking through the arrays, drawing `#` bars, report rows |
-| `while` loop | Input checking; the sol loop of both game modes |
-| `do-while` loop | Ask again until the worker total is 20; menu and play-again loops |
+| Variables and data types | Day counter, scores, event values and menu choice |
+| Constants (`const`) | Fixed rules such as 30 days, 20 workers and daily resource usage |
+| Input/output (`cin`, `cout`, `iomanip`) | Menus, worker entry and aligned report columns with `setw` |
+| Arithmetic and assignment operators | Daily update formulas, score and event chance |
+| Relational and logical operators | Threshold checks, rule conditions and end conditions |
+| `if` / `else if` / `else` | Status labels, power shortage effect and rank selection |
+| Nested `if` | Auto rule conditions and worker availability |
+| `switch` | Event text, applying events, rank names and main menu |
+| `for` loop | Walking through arrays, drawing bars and report rows |
+| `while` loop | Input checking and sol loop |
+| `do-while` loop | Worker total validation, menu and play-again loops |
 | `break` | Stop the sol loop as soon as the colony collapses |
-| 1D arrays | `resource[]`, `workers[]`, `plan[]`, `fired[]`, the six rule arrays and `order[]` (slot 0 is never used) |
-| Strings | `names[]` for the five job names, and `playerName` read with `getline` |
-| Searching | `checkEnd` looks for the first resource that reached 0 |
-| Sorting | `showFinalReport` sorts the resources from weakest to strongest (bubble sort) |
-| Functions with parameters and return values | Every task is its own function (35 in total) |
+| 1D arrays | `resource[]`, `workers[]`, `plan[]`, `fired[]`, rule arrays and `order[]` |
+| Strings | Job names and `playerName` |
+| Searching | Checking the first resource that reached 0 |
+| Sorting | Sorting resources from weakest to strongest using bubble sort |
+| Functions | Each task is separated into functions |
 | Default arguments | `printBar` with a default width |
-| Function prototypes | Modular structure with declarations at the top of the file |
-| Global and local variables | Shared colony state vs temporary values inside functions |
-| Random numbers (`rand`, `srand`, `time`) | Random events; saved seed for replay |
-| Input validation | `getValidInt` repeats until the number is in range; worker total must equal 20 |
+| Function prototypes | Modular structure with declarations at the top |
+| Global and local variables | Shared colony state and temporary function values |
+| Random numbers | Random events using `rand()`, `srand()` and `time()` |
+| Input validation | Repeating input until valid values are entered |
 
 ---
 
 ## 🧱 How We Built It: the 35-Part Method
 
-The program is cut into **35 parts**, one function per part. The whole algorithm is written in plain words, **one row = one line of C++**, so every member knows exactly what to write.
+The original program is divided into **35 parts**, one function per part. The algorithm is written in plain words, one row at a time, so every member knows exactly what to implement.
 
 - **Part 0** is the shared top of the file: includes, constants, arrays, variables and function prototypes. Wareesha pastes it once, and nobody changes a name without telling the team.
 - **Parts 1 to 34** are the functions, written in part order. **Part 35** is `main()`, at the end of the file.
-- Parts are handed out in a **loop of 5**: Part 1 goes to Faiq, Part 2 to Areeb, Part 3 to Eshaal, Part 4 to Abu Bakar, Part 5 to Wareesha, then Part 6 goes back to Faiq, and so on. Every member gets exactly 7 parts.
-- Each member has a **personal guide** with only their own 7 parts, and the team also has the full **master guide**.
-- Every member's code is **reviewed by another member** (Faiq by Wareesha, Areeb by Faiq, Eshaal by Areeb, Abu Bakar by Eshaal, Wareesha by Abu Bakar), then the team **merges and tests together**.
+- Parts are handed out in a **loop of 5**: Part 1 goes to Faiq, Part 2 to Areeb, Part 3 to Eshaal, Part 4 to Abu Bakar, Part 5 to Wareesha, then Part 6 goes back to Faiq, and so on.
+- Each member has a personal guide with their own 7 parts, and the team also has the full master guide.
+- Every member's code is reviewed by another member, then the team merges and tests together.
 
 | Member | Parts | Lines | Level |
 |--------|-------|-------|-------|
@@ -290,82 +301,156 @@ The program is cut into **35 parts**, one function per part. The whole algorithm
 
 ---
 
+## 🎨 Graphics and AI-Assisted Development
+
+The project was initially developed as a C++ console-based simulation for the Programming Fundamentals course. It was later extended with graphical capabilities.
+
+### Technologies Used
+
+| Technology | Purpose |
+|------------|---------|
+| **C++** | Main programming language and game logic |
+| **SFML 2.6.1** | Window creation, graphics, rendering and multimedia functionality |
+| **OpenGL** | 3D graphics and rendering |
+| **MinGW GCC 13.1.0** | C++ compiler used to build the Windows executable |
+| **AI assistance** | Used to assist in adding graphical elements and improving the visual presentation of the game |
+
+### SFML and OpenGL
+
+SFML provides the multimedia functionality required to create a graphical window and display visual elements. OpenGL is used for 3D rendering.
+
+The graphical version uses the SFML graphics, window and system libraries, along with OpenGL where required.
+
+### AI-Assisted Graphics Development
+
+AI tools were used to assist in adding graphical elements and enhancing the visual presentation of the game. The original game logic and Programming Fundamentals implementation were developed by the team.
+
+---
+
 ## 🛠️ Getting Started
 
-### Requirements
+### Requirements for Developers
 
-- A C++ compiler such as **g++** (C++11 or later)
-- Any terminal or console
+To compile and modify the source code, the following tools are required:
+
+- **Visual Studio Code** or another C++ editor.
+- **MinGW GCC 13.1.0 (64-bit, SEH)** compiler.
+- **SFML 2.6.1** development files.
+- **OpenGL** support.
+- Windows operating system.
+
+### Installation
+
+1. Install MinGW GCC 13.1.0.
+2. Extract MinGW to `C:\mingw64`.
+3. Download SFML 2.6.1 compatible with MinGW GCC 13.1.0 (64-bit, SEH).
+4. Extract SFML to `C:\SFML-2.6.1`.
+5. Add the following folders to your system PATH:
+
+```text
+C:\mingw64\bin
+C:\SFML-2.6.1\bin
+```
 
 ### Build and Run
 
-```bash
-# Clone the repository
-git clone https://github.com/faiqimran589/Mars-Colony-Manager.git
-cd Mars-Colony-Manager
+Open the project folder in the terminal and compile the graphical source file:
 
-# Compile
-g++ -std=c++11 -o mars_colony main.cpp
-
-# Run (Linux / macOS)
-./mars_colony
-
-# Run (Windows)
-mars_colony.exe
+```powershell
+g++ mars_sfml3d.cpp -o mars_sfml3d.exe -IC:\SFML-2.6.1\include -LC:\SFML-2.6.1\lib -lsfml-graphics -lsfml-window -lsfml-system -lopengl32
 ```
+
+Set the runtime path and run:
+
+```powershell
+$env:Path = "C:\SFML-2.6.1\bin;C:\mingw64\bin;" + $env:Path
+.\mars_sfml3d.exe
+```
+
+**Note:** The command above builds `mars_sfml3d.cpp`. If you are building a different source file or a combined project, the compilation command may need to be adjusted.
 
 ### Working Together on GitHub
 
-All the code is in one file, `main.cpp`, so follow this routine to avoid conflicts:
+All team members can collaborate through the GitHub repository.
 
 ```bash
-git pull                              # get the latest code first
-# ... write or fix your own parts in main.cpp ...
-git add main.cpp
-git commit -m "Add Part 17 checkEnd"  # say which parts you changed
-git push                              # share it with the team
+git pull
+# Make your changes
+git add .
+git commit -m "Describe your changes"
+git push
 ```
 
-Only edit your own parts, and always `git pull` before you `git push`.
+Always pull the latest code before making changes and pushing your work.
 
-### How to Play
+---
 
-1. Enter your commander name, then choose **Manual mode** or **Auto-run mode** from the main menu.
-2. Assign all **20 workers** across Oxygen, Water, Power, Food and Repair.
-3. Keep every resource above **0** until **Sol 30**.
-4. Check your **score and rank** in the final report.
+## ▶️ Running the Game (.exe)
 
-**Tips**
+**You do not need to install VS Code, MinGW or SFML just to play the precompiled game**, provided the executable is packaged with its required runtime files.
 
-- Four workers on each production job keeps the colony balanced.
-- Use Repair workers to soften bad events.
-- Watch Power: below 30, Oxygen and Water production is halved.
-- Watch Water: below 20, Food production is halved.
+If you only want to play the game:
+
+1. Open the GitHub repository:
+   https://github.com/faiqimran589/Mars-Colony-Manager
+2. Download the project as a ZIP file.
+3. Extract the ZIP file.
+4. Open the extracted project folder.
+5. Locate `mars_sfml3d.exe`.
+6. Double-click the `.exe` file to launch the game.
+
+### Important
+
+For the game to run correctly:
+
+- Keep the required SFML DLL files in the same folder as the `.exe`.
+- Keep the `assets` folder in its expected location.
+- Do not move or rename required asset files.
+- If Windows shows a missing DLL error, the required runtime DLL has not been included or cannot be found.
+
+The required SFML runtime DLLs for this graphics build include:
+
+```text
+sfml-graphics-2.dll
+sfml-window-2.dll
+sfml-system-2.dll
+```
+
+This means players can simply extract the project and launch the executable without setting up a C++ development environment.
 
 ---
 
 ## 📁 Project Structure
 
-```
+The project contains the original C++ implementation, the graphical source code, the executable and supporting assets.
+
+```text
 Mars-Colony-Manager/
-├── main.cpp        # All 35 parts of the program
-└── README.md       # Project documentation
+│
+├── main.cpp
+├── mars_sfml3d.cpp
+├── mars_sfml3d.exe
+│
+├── assets/
+│   └── [Game images and other visual assets]
+│
+├── .vscode/
+│   └── c_cpp_properties.json
+│
+└── README.md
 ```
 
-Inside `main.cpp` the order is always the same:
-
-1. `#include` lines and `using namespace std;`
-2. Constants
-3. Arrays and variables
-4. Function prototypes
-5. Parts 1 to 34 as functions, in part order
-6. `int main()` (Part 35) at the very end
+*The exact files may vary depending on the latest version of the repository.*
 
 ---
 
 ## 👥 Team
 
-Each member writes 7 functions, chosen by the loop of 5 described above.
+The project was developed collaboratively by five team members.
+
+### Original Programming Fundamentals Contributions
+
+Each member was assigned seven functions through the 35-part method.
 
 | Member | Parts | Functions |
 |--------|-------|-----------|
@@ -375,12 +460,48 @@ Each member writes 7 functions, chosen by the loop of 5 described above.
 | **Abu Bakar** | 4, 9, 14, 19, 24, 29, 34 | `askYesNo`, `printName`, `printReportHeader`, `showFinalReport`, `simulateSol`, `addJobWorkers`, `getRank` |
 | **Wareesha** | 5, 10, 15, 20, 25, 30, 35 | `askPlayAgain`, `printStatusLabel`, `printDayRow`, `setSeed`, `manualMode`, `moveWorkers`, `main` (and Part 0) |
 
-**Course:** Programming Fundamentals · **University:** NUTECH University · **Semester:** 1
+### Graphical Development Responsibilities
+
+| Member | Contribution |
+|--------|--------------|
+| **Abu Bakar** | Worked on the first half of the SFML graphical implementation. |
+| **Eshaal** | Worked on the second half of the SFML graphical implementation. |
+| **Areeb** | Added visual assets used in the project. |
+| **Faiq** | Handled library setup, compiler configuration, SFML integration and OpenGL setup. |
+| **Wareesha** | Contributed to the original shared project structure and 35-part implementation. |
+
+**Course:** Programming Fundamentals  
+**University:** NUTECH University  
+**Semester:** 1
+
+---
+
+## 📊 GitHub Contribution Statistics
+
+The following statistics represent each team member's activity in the project's GitHub repository.
+
+| Team Member | GitHub Username | Commits | Lines Added (+) | Lines Deleted (-) |
+|-------------|-----------------|--------:|---------------:|------------------:|
+| **Faiq** | `faiqimran589` | 17 | 1,193 | 536 |
+| **Areeb** | `Areeb5713` | 9 | 174 | 12 |
+| **Wareesha** | `wareesha-spec` | 9 | 324 | 11 |
+| **Eshaal** | `abbasieshaal316-jpg` | 6 | 1,467 | 13 |
+| **Abu Bakar** | `muhammada2u21k1r-gif` | 5 | 1,667 | 18 |
+
+### Overall Repository Activity
+
+| Statistic | Total |
+|-----------|------:|
+| **Total commits** | 46 |
+| **Lines added** | 4,825 |
+| **Lines deleted** | 590 |
+
+*Statistics are based on the GitHub contribution graph at the time of documentation. Lines added or deleted indicate repository changes and do not necessarily represent the overall effort or quality of an individual's contribution.*
 
 ---
 
 <div align="center">
 
-*Built with C++ and a lot of oxygen management.* 🌌
+*Built with C++, teamwork, graphical development and a lot of oxygen management.* 🌌
 
 </div>
